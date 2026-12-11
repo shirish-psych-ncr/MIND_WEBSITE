@@ -5,7 +5,7 @@ Plain HTML/CSS/JS shipped from `src/pages/` (Astro-format `.astro` shells), plus
 
 ## Astro build and deployment
 
-Use Node 22.22 (`.nvmrc`) and Python 3.12. Run `npm ci`, then `npm run build`.
+Use the Node version in `.nvmrc` and Python 3.12. Run `npm ci`, then `npm run build`.
 The build regenerates minified assets, renders 66 routes, copies the explicit
 public-asset allowlist, generates the article index, and validates local links.
 Only `dist/` is deployable. `npm run dev` starts Astro for editing; `npm run preview`
