@@ -1,4 +1,7 @@
 (() => {
+  const breathLabels = document.documentElement.lang.startsWith("hi")
+    ? { Inhale: "साँस लें", Hold: "साँस रोकें", Exhale: "साँस छोड़ें" }
+    : { Inhale: "Inhale", Hold: "Hold", Exhale: "Exhale" };
   const state = { timer: null, breath: null, duration: 1, technique: "box", running: false, patterns: {
     box: [{ label: "Inhale", seconds: 4, scale: 2.2, color: "#38bdf8" }, { label: "Hold", seconds: 4, scale: 2.2, color: "#4ade80" }, { label: "Exhale", seconds: 4, scale: 1, color: "#fb7185" }, { label: "Hold", seconds: 4, scale: 1, color: "#94a3b8" }],
     relax: [{ label: "Inhale", seconds: 4, scale: 2.2, color: "#38bdf8" }, { label: "Hold", seconds: 7, scale: 2.2, color: "#4ade80" }, { label: "Exhale", seconds: 8, scale: 1, color: "#fb7185" }],
@@ -11,7 +14,7 @@
     if (!state.running) return;
     const phase = state.patterns[state.technique][index]; const circle = get("circle"); const label = get("label");
     if (!phase || !circle || !label) return finish();
-    label.textContent = phase.label; circle.style.transition = `all ${phase.seconds}s linear`; circle.style.transform = `scale(${phase.scale})`; circle.style.background = phase.color;
+    label.textContent = breathLabels[phase.label]; circle.style.transition = `all ${phase.seconds}s linear`; circle.style.transform = `scale(${phase.scale})`; circle.style.background = phase.color;
     state.breath = setTimeout(() => loop((index + 1) % state.patterns[state.technique].length), phase.seconds * 1000);
   }
   function start() {

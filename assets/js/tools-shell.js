@@ -1,4 +1,6 @@
 (() => {
+  const hindi = document.documentElement.lang.startsWith("hi");
+  const message = (english, translation) => hindi ? translation : english;
   "use strict";
 
   const stageSelectors = [
@@ -67,14 +69,14 @@
     const controls = document.createElement("section");
     controls.className = "tool-viewbar";
     controls.dataset.toolControls = "true";
-    controls.setAttribute("aria-label", "Tool view options");
-    controls.innerHTML = `<div class="tool-viewbar__title">${icon("panels-top-left")}<span>Tool view</span></div>
+    controls.setAttribute("aria-label", message("Tool view options", "स्क्रीन के विकल्प"));
+    controls.innerHTML = `<div class="tool-viewbar__title">${icon("panels-top-left")}<span>${message("Tool view", "स्क्रीन का आकार")}</span></div>
       <div class="tool-viewbar__actions">
-        <button type="button" class="tool-viewbar__action" data-tool-view="window" aria-pressed="true">${icon("rectangle-horizontal")}<span>Windowed</span></button>
-        <button type="button" class="tool-viewbar__action" data-tool-view="fullscreen" aria-pressed="false">${icon("maximize-2")}<span>Full screen</span></button>
-        <button type="button" class="tool-viewbar__action" data-tool-view="exit" hidden>${icon("arrow-left")}<span>Back</span></button>
+        <button type="button" class="tool-viewbar__action" data-tool-view="window" aria-pressed="true">${icon("rectangle-horizontal")}<span>${message("Windowed", "सामान्य स्क्रीन")}</span></button>
+        <button type="button" class="tool-viewbar__action" data-tool-view="fullscreen" aria-pressed="false">${icon("maximize-2")}<span>${message("Full screen", "पूरी स्क्रीन")}</span></button>
+        <button type="button" class="tool-viewbar__action" data-tool-view="exit" hidden>${icon("arrow-left")}<span>${message("Back", "वापस")}</span></button>
       </div>
-      <span class="tool-viewbar__status" aria-live="polite">Windowed view</span>`;
+      <span class="tool-viewbar__status" aria-live="polite"></span>`;
     const main = document.querySelector("main");
     (main || document.body).prepend(controls);
     return controls;
@@ -97,33 +99,37 @@
     const exitButton = controls.querySelector('[data-tool-view="exit"]');
     const toolName = getToolName();
 
-    const setView = (view, message) => {
+    const windowed = message("Windowed view", "सामान्य स्क्रीन");
+    const fullscreen = message(`${toolName} is full screen. Press Back or Escape to exit.`, `${toolName} पूरी स्क्रीन पर है। बाहर निकलने के लिए वापस या Escape दबाएँ।`);
+    const unavailable = message("Full screen is not available in this browser.", "इस ब्राउज़र में पूरी स्क्रीन उपलब्ध नहीं है।");
+    const failed = message("Full screen could not be opened. You can continue in the windowed view.", "पूरी स्क्रीन नहीं खुल सकी। आप सामान्य स्क्रीन पर जारी रख सकते हैं।");
+    const setView = (view, feedback) => {
       document.body.dataset.toolView = view;
       windowButton.setAttribute("aria-pressed", String(view === "window"));
       fullButton.setAttribute("aria-pressed", String(view === "fullscreen"));
       exitButton.hidden = view !== "fullscreen";
-      status.textContent = message || (view === "fullscreen" ? `${toolName} is full screen. Press Back or Escape to exit.` : "Windowed view");
+      status.textContent = feedback || (view === "fullscreen" ? fullscreen : windowed);
       refreshIcons();
     };
 
     const exitFullScreen = () => {
       if (document.fullscreenElement && document.exitFullscreen) {
         const exitPromise = document.exitFullscreen();
-        exitPromise?.catch?.(() => setView("window", "Windowed view"));
-      } else setView("window", "Windowed view");
+        exitPromise?.catch?.(() => setView("window", windowed));
+      } else setView("window", windowed);
     };
 
     windowButton.addEventListener("click", () => { exitFullScreen(); });
     fullButton.addEventListener("click", () => {
       if (!document.documentElement.requestFullscreen) {
-        setView("window", "Full screen is not available in this browser.");
+        setView("window", unavailable);
         return;
       }
       try {
         const fullscreenPromise = document.documentElement.requestFullscreen({ navigationUI: "hide" });
-        fullscreenPromise?.catch?.(() => setView("window", "Full screen could not be opened. You can continue in the windowed view."));
+        fullscreenPromise?.catch?.(() => setView("window", failed));
       } catch (_) {
-        setView("window", "Full screen could not be opened. You can continue in the windowed view.");
+        setView("window", failed);
       }
     });
     exitButton.addEventListener("click", exitFullScreen);

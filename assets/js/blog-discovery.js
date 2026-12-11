@@ -3,7 +3,16 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const escapeHtml = (value = "") => String(value).replace(/[&<>\"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[character]));
-  const normalize = (value) => new URL(value, window.location.origin).href;
+  const locale = window.location.pathname.match(/^\/(en|hi)\//)?.[1];
+  const hindi = locale === 'hi';
+  const message = (english, translation) => hindi ? translation : english;
+  const normalize = (value) => {
+    const url = new URL(value, window.location.origin);
+    if (locale && url.origin === window.location.origin && !/^\/(?:en|hi)\//.test(url.pathname)) {
+      url.pathname = `/${locale}${url.pathname.replace(/\.html$/, '')}`;
+    }
+    return url.href;
+  };
   const label = (value) => value.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
   const shuffle = (items) => [...items].sort(() => Math.random() - .5);
 
@@ -62,13 +71,17 @@
       if (mode === "most") visible = pool.filter((post) => mostSearched.has(post.href));
       if (mode === "tag") visible = pool.filter((post) => post.tags.includes(selectedTag));
       if (mode === "all") visible = [...pinnedPosts, ...shuffle(pool.filter((post) => !pinned.has(post.href)))];
-      renderCards(feed, visible, "No guides match that filter yet.");
-      renderCards($("[data-pinned-grid]"), pinnedPosts, "Pinned guides will appear here.");
-      renderCards($("[data-beginner-grid]"), (beginnerPosts.length ? beginnerPosts : pool).slice(0, 3), "Beginner-friendly guides will appear here.");
-      renderCards($("[data-loop-grid]"), shuffle(pool).slice(0, 3), "More guides are on the way.");
+      renderCards(feed, visible, message("No guides match that filter yet.", "इस चयन से मेल खाने वाली कोई मार्गदर्शिका नहीं मिली।"));
+      renderCards($("[data-pinned-grid]"), pinnedPosts, message("Pinned guides will appear here.", "चुनी हुई मार्गदर्शिकाएँ यहाँ दिखेंगी।"));
+      renderCards($("[data-beginner-grid]"), (beginnerPosts.length ? beginnerPosts : pool).slice(0, 3), message("Beginner-friendly guides will appear here.", "शुरुआत के लिए मार्गदर्शिकाएँ यहाँ दिखेंगी।"));
+      renderCards($("[data-loop-grid]"), shuffle(pool).slice(0, 3), message("More guides are on the way.", "और मार्गदर्शिकाएँ जल्द उपलब्ध होंगी।"));
       const filterDescription = mode === "tag" ? `Showing guides tagged ${label(selectedTag)}` : mode === "all" ? "Showing all guides, with trusted starting points first" : `Showing ${mode === "beginner" ? "beginner-friendly" : mode === "read2" ? "quick 2-minute" : "most searched"} guides`;
-      if (status) status.textContent = searchQuery ? `${pool.length} result${pool.length === 1 ? "" : "s"} for “${searchQuery}”` : filterDescription;
-      if (searchStatus) searchStatus.textContent = searchQuery ? `${pool.length} matching guide${pool.length === 1 ? "" : "s"}. Clear the search to browse the full library.` : "Search by a concern, topic, or phrase.";
+      if (status) status.textContent = searchQuery
+        ? message(`${pool.length} result${pool.length === 1 ? "" : "s"} for “${searchQuery}”`, `“${searchQuery}” के लिए ${pool.length} परिणाम`)
+        : message(filterDescription, "चुनी हुई मार्गदर्शिकाएँ दिखाई जा रही हैं।");
+      if (searchStatus) searchStatus.textContent = searchQuery
+        ? message(`${pool.length} matching guide${pool.length === 1 ? "" : "s"}. Clear the search to browse the full library.`, `${pool.length} मार्गदर्शिकाएँ मिलीं। सभी देखने के लिए खोज हटाएँ।`)
+        : message("Search by a concern, topic, or phrase.", "किसी चिंता, विषय या वाक्यांश से खोजें।");
       if (clearSearch) clearSearch.hidden = !searchQuery;
       $$('[data-discovery-controls] [data-mode]').forEach((button) => button.classList.toggle("active", button.dataset.mode === mode));
       $$('[data-symptom-grid] [data-value], [data-cluster-grid] [data-tags]').forEach((button) => { const matches = button.dataset.value === selectedTag || button.dataset.tags?.split(",").includes(selectedTag); button.classList.toggle("active", mode === "tag" && matches); });

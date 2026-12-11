@@ -20,6 +20,8 @@
     "report": "node scripts/run-python.mjs scripts/a11y_lint/summarize_report.py",
     "check": "npm run typecheck && npm run check:syntax && npm run check:docs && npm test && npm run lint:html && npm run build",
     "build:ci": "npm run build",
+    "build:staging": "npm run build:ci && node scripts/localize-staging.mjs",
+    "preview:staging": "node scripts/serve-staging.mjs",
     "validate": "node scripts/validate-build.mjs && node scripts/audit-page-body-words.mjs",
     "check:aasha": "node scripts/run-python.mjs scripts/validate_aasha.py",
     "check:navigation": "node scripts/validate-site-navigation.mjs",

@@ -2782,3 +2782,31 @@ body main .family-journey-detail > summary { display: flex; align-items: center;
 body main .family-journey-detail[open] > summary { margin-bottom: 1rem; }
 @media (max-width: 720px) { body main .service-pathway-list { grid-template-columns: 1fr; gap: 0; } body main .service-pathway-list a { min-height: 4.5rem; } }
 @media print{.site-connections{display:none!important}}
+
+body[data-chrome-normalized="true"] .site-footer[data-shared-shell] {
+  background: var(--mg-surface-soft) !important;
+}
+
+html[data-theme]:not(.a11y-contrast) body .site-footer[data-shared-shell] a:is(:hover, :focus-visible) {
+  color: var(--mg-link-hover) !important;
+}
+
+html[data-theme="light"]:not(.a11y-contrast) .site-footer[data-shared-shell] .footer-logo {
+  filter: none;
+}
+
+html[data-theme].a11y-contrast body[data-chrome-normalized="true"] .site-footer[data-shared-shell] {
+  background: #111 !important;
+  color: #fff !important;
+  --mg-focus: #fff;
+}
+
+@media (forced-colors: active) {
+  html[data-theme] body[data-chrome-normalized="true"] .site-footer[data-shared-shell] {
+    background: Canvas !important;
+    color: CanvasText !important;
+    border-color: ButtonText !important;
+  }
+  html[data-theme] body .site-footer[data-shared-shell] :is(p, li, h2, address, strong) { color: CanvasText !important; }
+  html[data-theme] body .site-footer[data-shared-shell] a { color: LinkText !important; }
+}

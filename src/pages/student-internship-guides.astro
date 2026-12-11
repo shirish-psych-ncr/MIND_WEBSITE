@@ -57,7 +57,7 @@ const itemListLd = {
   <article>
     <p class="seo-kicker">Academic training · blog series</p>
     <h1>Student internship guides by institute</h1>
-    <p class="lead">Search by institute or city to find your guide.</p>
+    <p class="lead seo-answer">Search by institute or city for psychology and psychiatry internship guides in Delhi NCR. Each guide covers programme requirements, supervision, and placement documentation.</p>
     <p><a href="/academic-training">Back to training programs</a> · <a href="/clinical-psychology-internship">Internship enquiry information</a></p>
     <div class="guide-search">
       <label for="institute-search">Find your institute or city</label>
@@ -107,7 +107,9 @@ const itemListLd = {
     document.querySelectorAll<HTMLElement>('[data-institute-group]').forEach((group) => {
       group.hidden = !group.querySelector('[data-institute-entry]:not([hidden])');
     });
-    if (status) status.textContent = `${matches} institute ${matches === 1 ? 'guide' : 'guides'}${query ? ' found' : ''}`;
+    if (status) status.textContent = document.documentElement.lang.startsWith('hi')
+      ? `${matches} संस्थान मार्गदर्शिकाएँ${query ? ' मिलीं' : ''}`
+      : `${matches} institute ${matches === 1 ? 'guide' : 'guides'}${query ? ' found' : ''}`;
     if (empty) empty.hidden = matches > 0;
   };
   search?.addEventListener('input', filterGuides);

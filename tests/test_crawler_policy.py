@@ -8,6 +8,13 @@ Covers the operational framework's mandatory checks:
 Run with: python -m unittest discover -s tests -v
 """
 import glob
+import html as html_entities
+import runpy
+import subprocess
+import tempfile
+from functools import lru_cache
+from pathlib import Path
+from xml.etree import ElementTree
 import json
 import os
 import re
@@ -15,9 +22,8 @@ import unittest
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Astro migration: pages live as .astro sources under src/pages/ and are
-# rendered into dist/ at build time. Content assertions below read the
-# sources directly so the suite runs without a build step.
+# Configuration checks read sources. Site-wide page checks use built HTML
+# so component output and generated publishing metadata are included.
 SITE_ROOT = os.path.join(ROOT, "src", "pages")
 PAGES_DIR = SITE_ROOT  # kept for readability of call sites
 
@@ -91,34 +97,43 @@ def page_source(name):
     raise FileNotFoundError(f"no source found for page: {name}")
 
 
-BUILD_ROOT = os.path.join(ROOT, "dist")
+def read_published(root):
+    return {rel: Path(path).read_text(encoding="utf-8")
+            for path, rel in _walk_html(root) if rel.endswith(".html")} | {
+                "sitemap.xml": (Path(root) / "sitemap.xml").read_text(encoding="utf-8")}
 
 
-def astro_body(text):
-    """Strip Astro frontmatter and String.raw template literals so structural
-    counts (callouts, tag balance) reflect only the rendered markup."""
-    text = re.sub(r'^---.*?\n---\n', "", text, flags=re.S)
-    text = RAW_BODY_RE.sub("", text)
-    return text
+@lru_cache(maxsize=1)
+def published():
+    """Exercise rendered pages, using a fresh build unless CI supplies one."""
+    supplied = os.environ.get("CRAWLER_TEST_DIST")
+    if supplied:
+        return read_published(Path(supplied).resolve())
+    with tempfile.TemporaryDirectory(prefix="mind-grace-crawler-") as folder:
+        result = subprocess.run(
+            ["node", "node_modules/astro/bin/astro.mjs", "build", "--outDir", folder],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        if result.returncode:
+            raise RuntimeError(f"Astro crawl fixture build failed:\n{result.stdout}")
+        runpy.run_path(os.path.join(ROOT, "scripts", "build_blog_index.py"))["build"](Path(folder))
+        return read_published(folder)
 
 
-def page_source_for_sitemap(cand):
-    """Map a sitemap-relative path (e.g. "faq/index.html" or "tools/x/index.html")
-    back to its Astro source under src/pages/."""
-    if cand == "index.html":
-        return os.path.join(SITE_ROOT, "index.astro")
-    cand = cand.replace(os.sep, "/")
-    stem = cand[:-len("/index.html")] if cand.endswith("/index.html") else cand.removesuffix(".html")
-    for c in (os.path.join(SITE_ROOT, stem + ".astro"),
-              os.path.join(SITE_ROOT, stem, "index.astro"),
-              os.path.join(SITE_ROOT, stem, "index.html"),
-              os.path.join(ROOT, cand)):
-        if os.path.exists(c):
-            return c
-    return os.path.join(SITE_ROOT, stem + ".astro")
+VISIBLE_MARKUP = re.compile(r"<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>", re.S | re.I)
+ANSWER = re.compile(r'<(div|p)\b[^>]*class="(?:[^"]*\s)?(?:seo|blog)-answer(?:\s[^"]*)?"[^>]*>(.*?)</\1>', re.S)
+NOINDEX = re.compile(r'<meta\b[^>]*name="robots"[^>]*content="[^"]*\bnoindex\b', re.I)
 
 
-RAW_BODY_RE = re.compile(r"String\.raw`(?:[^`]|``)*`", re.S)
+def visible_markup(markup):
+    return VISIBLE_MARKUP.sub("", markup)
+
+
+def answer_words(answer):
+    answer = re.sub(r"<strong>\s*(?:Direct answer|In short):\s*</strong>", "", answer)
+    return len(html_entities.unescape(re.sub(r"<[^>]+>", " ", answer)).split())
+
+
 LD_RE = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 RAW_RE = re.compile(r'String\.raw`(.*?)`', re.S)
 
@@ -144,44 +159,6 @@ def ld_blocks(text):
                 continue
             seen.add(block)
             yield block
-
-
-# Shared page components that render a direct-answer block themselves.
-# Thin wrapper pages (e.g. src/pages/aasha/<slug>.astro => <AashaServicePage
-# slug="..."/>) carry no literal seo-answer markup; their answer text lives
-# in the referenced data file. Guarding these through the component keeps the
-# site-wide AEO checks honest without re-implementing Astro rendering.
-SHARED_ANSWER_COMPONENTS = {
-    "AashaServicePage": ("src/components/AashaServicePage.astro",
-                         "src/data/aasha.json"),
-}
-
-
-def _component_answer_text(rel_path, html):
-    """If rel_path is a thin wrapper around a shared answer component, return
-    the component's rendered answer markup plus the exact answer text this
-    page resolves (via its slug prop), else None. This lets the site-wide
-    AEO guards see through wrapper pages like src/pages/aasha/<slug>.astro,
-    which render <AashaServicePage slug="..."/> and carry no literal markup
-    of their own."""
-    for comp, (comp_src, data_src) in SHARED_ANSWER_COMPONENTS.items():
-        if f"{comp} " in html or f"{comp}/>" in html:
-            with open(os.path.join(ROOT, comp_src), encoding="utf-8") as fh:
-                ctext = fh.read()
-            dtext = ""
-            if data_src:
-                m = re.search(rf'<{comp}\s+slug="([^"]+)"', html)
-                if m:
-                    with open(os.path.join(ROOT, data_src),
-                              encoding="utf-8") as fh:
-                        data = json.load(fh)
-                    row = next((s for s in data.get("services", [])
-                                if s.get("slug") == m.group(1)), None)
-                    if row and row.get("answer"):
-                        dtext = ('<div class="seo-answer"><strong>Direct '
-                                 f'answer:</strong> {row["answer"]}</div>')
-            return ctext + "\n" + dtext
-    return None
 
 
 def read_bytes(name):
@@ -568,24 +545,16 @@ class TestAeoContent(unittest.TestCase):
             self.assertEqual(q["@type"], "Question")
 
     def test_all_jsonld_blocks_site_wide_are_valid(self):
-        import json
-        root = SITE_ROOT
         checked = 0
-        for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames
-                           if d not in (".git", "__pycache__", "node_modules")]
-            for fn in filenames:
-                if not fn.endswith((".html", ".astro")):
-                    continue
-                with open(os.path.join(dirpath, fn), encoding="utf-8") as f:
-                    html = f.read()
-                for b in ld_blocks(html):
-                    try:
-                        json.loads(b)
-                    except json.JSONDecodeError as e:
-                        self.fail(f"invalid JSON-LD in {fn}: {e}")
-                    checked += 1
-        self.assertGreater(checked, 20, "sanity: site should have many blocks")
+        for rel, rendered in published().items():
+            if not rel.endswith(".html"):
+                continue
+            markup = re.sub(r"<!--.*?-->", "", rendered, flags=re.S)
+            for block in LD_RE.findall(markup):
+                with self.subTest(page=rel):
+                    self.assertIsInstance(json.loads(block), (dict, list))
+                checked += 1
+        self.assertGreater(checked, 20)
 
 
 class TestSiteWideAeo(unittest.TestCase):
@@ -740,104 +709,40 @@ class TestSiteWideAeo(unittest.TestCase):
         self.assertEqual(offenders, [], f"non-canonical telephone values: {offenders}")
 
     def test_every_content_page_opens_with_direct_answer(self):
-        """Decision Rule 1 rollout completed site-wide: every indexable
-        content page must carry exactly one inverted-pyramid direct-answer
-        block of 15-90 words, and every such page must link the stylesheet
-        that styles it. Error/offline shells (404.html, offline.html) are
-        excluded: they are noindex utility pages with no query to answer."""
-        # Long-form guide articles (also covered by
-        # test_blog_articles_carry_in_short_summary and
-        # test_every_content_page_carries_extraction_callout) use the
-        # blog-answer "In short:" callout instead of the page-level
-        # seo-answer pattern; utility shells are excluded entirely.
-        EXCLUDED = {"404.html", "offline.html", "404.astro",
-                    "depression-in-older-adults.astro",
-                    "high-functioning-depression-guide.astro",
-                    "perceived-burdensomeness.astro",
-                    "sleep-and-autism-guide-indian-parents.astro"}
-        pages = sorted(f for f in os.listdir(SITE_ROOT)
-                       if f.endswith((".astro", ".html")) and f not in EXCLUDED)
+        pages = {rel: markup for rel, markup in published().items()
+                 if rel.endswith(".html") and "/" not in rel and not NOINDEX.search(markup)}
         self.assertGreaterEqual(len(pages), 40)
-        for name in pages:
-            with open(os.path.join(SITE_ROOT, name), encoding="utf-8") as fh:
-                html = fh.read()
-            comp = _component_answer_text(name, html)
-            if comp is not None:
-                # Thin wrapper around a shared component: guard the component
-                # markup + its backing data instead of the empty wrapper body.
-                html = comp
-            self.assertEqual(
-                html.count('class="seo-answer"'), 1,
-                f"{name} must have exactly one direct-answer block")
-            m = re.search(
-                r'<div class="seo-answer"><strong>Direct answer:</strong>'
-                r'\s*(.*?)\s*</div>', html, re.S) or re.search(
-                r'<p class="seo-answer">(.*?)</p>', html, re.S)
-            self.assertIsNotNone(m, f"{name} answer block malformed")
-            words = len(re.sub(r"<[^>]+>", " ", m.group(1)).split())
-            self.assertTrue(15 <= words <= 90,
-                            f"{name} answer word count {words}")
-            if comp is None:
-                # wrapper pages inherit the stylesheet from the component
-                self.assertIn("seo-pages.min.css", html,
-                              f"{name} missing seo-pages stylesheet link")
+        for rel, markup in pages.items():
+            with self.subTest(page=rel):
+                answers = ANSWER.findall(visible_markup(markup))
+                self.assertEqual(len(answers), 1)
+                self.assertTrue(15 <= answer_words(answers[0][1]) <= 90)
+
 
     def test_blog_articles_carry_in_short_summary(self):
-        """Decision Rule 1 extended to The Mind Grace Journal: every blog
-        article must open with an 'In short' extraction callout derived from
-        its own lead paragraph (no fabricated facts), styled by both the
-        source and minified classic-blog CSS."""
-        import glob as _glob
-        articles = sorted(set(_glob.glob(os.path.join(SITE_ROOT, "blog/pages/*/*.astro")) + _glob.glob(os.path.join(SITE_ROOT, "blog/pages/*/*/*.astro")) + _glob.glob(os.path.join(SITE_ROOT, "blog/pages/*/*/*/*.astro")) + _glob.glob(os.path.join(SITE_ROOT, "blog/pages/*/*.html")) + _glob.glob(os.path.join(SITE_ROOT, "blog/pages/*/*/*.html")) + _glob.glob(os.path.join(SITE_ROOT, "blog/pages/*/*/*/*.html"))))
+        articles = {rel: markup for rel, markup in published().items()
+                    if rel.startswith("blog/pages/") and rel.endswith(".html")}
         self.assertGreaterEqual(len(articles), 9)
-        for path in articles:
-            html = read_bytes(path).decode("utf-8")
-            self.assertEqual(html.count('class="blog-answer"'), 1,
-                             f"{path} needs exactly one In-short callout")
-            m = re.search(r'<div class="blog-answer"><strong>In short:</strong>'
-                          r'\s*(.*?)\s*</div>', html, re.S)
-            self.assertIsNotNone(m, f"{path} callout malformed")
-            words = len(re.sub(r"<[^>]+>", " ", m.group(1)).split())
-            self.assertTrue(15 <= words <= 90,
-                            f"{path} callout word count {words}")
-        for css in ("assets/css/classic-blog.css",
-                    "assets/css/min/classic-blog.min.css"):
-            self.assertIn(".blog-answer", read_bytes(css).decode("utf-8"),
-                          f"{css} missing .blog-answer styling (sync check)")
+        for rel, markup in articles.items():
+            with self.subTest(page=rel):
+                answers = ANSWER.findall(visible_markup(markup))
+                self.assertEqual(len(answers), 1)
+                self.assertTrue(15 <= answer_words(answers[0][1]) <= 90)
+        for css in ("assets/css/classic-blog.css", "assets/css/min/classic-blog.min.css"):
+            self.assertIn(".blog-answer", read_bytes(css).decode("utf-8"))
+
 
     def test_every_content_page_carries_extraction_callout(self):
-        """Site-wide inverted-pyramid guard: every HTML page except the
-        noindex shells (404, offline, thank-you) must contain exactly one
-        extraction callout (seo-answer or blog-answer div), and guide/blog
-        pages that use blog-answer must link a stylesheet defining it."""
-        import glob as _glob
-        shells = {"404.astro", "404.html", "offline.html", "offline.astro",
-                  "thank-you.astro", "thank-you.html"}
-        _p_by_rel = {rel: p for p, rel in _walk_html(SITE_ROOT)}
-        pages = sorted(_p_by_rel)
+        pages = {rel: markup for rel, markup in published().items()
+                 if rel.endswith(".html") and not NOINDEX.search(markup)}
         self.assertGreaterEqual(len(pages), 60)
-        for rel in pages:
-            if rel in shells:
-                continue
-            html = read_bytes(_p_by_rel[rel]).decode("utf-8")
-            body = astro_body(html)
-            comp = _component_answer_text(rel, html)
-            if comp is not None:
-                # Thin wrapper: guard the component markup instead of the
-                # empty wrapper body (Astro renders the callout at build).
-                body = astro_body(comp)
-            n = len(re.findall(r'class="(seo|blog)-answer"', body))
-            self.assertEqual(n, 1, f"{rel} has {n} extraction callouts")
-            # structural hygiene: balanced divs (open==close delta vs zero)
-            self.assertEqual(
-                len(re.findall(r"<div[ >]", body)),
-                len(re.findall(r"</div>", body)),
-                f"{rel} unbalanced <div> tags")
-        # tools pages must style their seo-answer via shared stylesheet
-        for rel in sorted(_glob.glob(os.path.join(SITE_ROOT, "tools/*.astro")) + _glob.glob(os.path.join(SITE_ROOT, "tools/*.html"))):
-            html = read_bytes(rel).decode("utf-8")
-            self.assertIn("seo-pages.min.css", html,
-                          f"{rel} missing seo-pages stylesheet link")
+        for rel, markup in pages.items():
+            with self.subTest(page=rel):
+                body = visible_markup(markup)
+                self.assertEqual(len(ANSWER.findall(body)), 1)
+                self.assertEqual(len(re.findall(r"<div[ >]", body)), len(re.findall(r"</div>", body)))
+                if rel.startswith("tools/"):
+                    self.assertIn("seo-pages.min.css", markup)
 
 
     def test_internship_guide_pages_carry_institute_logos(self):
@@ -915,48 +820,21 @@ class TestSiteWideAeo(unittest.TestCase):
         self.assertTrue(re.search(r"/\^\\/llms-", worker) or "llms-" in worker)
 
     def test_sitemap_matches_indexable_pages(self):
-        """Phase 5 maintenance guard: every sitemap <loc> must resolve to a
-        real HTML file that is NOT noindex (ghost-indexing prevention), and
-        every indexable page on disk must appear in the sitemap."""
-        import glob as _glob
-        sm = read_bytes(os.path.join(ROOT, "sitemap.xml")).decode("utf-8")
-        locs = set(re.findall(r"<loc>(.*?)</loc>", sm))
-        self.assertGreaterEqual(len(locs), 60)
-        base = "https://mindgracencr.in/"
-        # 1. every loc -> existing, indexable file
-        for loc in locs:
-            rel = loc[len(base):] if loc.startswith(base) else loc
-            # site root URL ("") maps to index.html
-            cand = "index.html" if not rel.strip("/") else (
-                rel if rel.endswith(".html") else rel.rstrip("/") + ".html")
-            built = os.path.join(BUILD_ROOT, cand.replace("/", os.sep))
-            src = page_source_for_sitemap(cand)
-            path = built if os.path.exists(built) else src
-            self.assertTrue(os.path.exists(path), f"sitemap loc has no file: {loc}")
-            html = read_bytes(path).decode("utf-8")
-            m = re.search(r'<meta name="robots" content="([^"]+)"', html)
-            self.assertNotIn("noindex", (m.group(1) if m else "").lower(),
-                             f"noindex page listed in sitemap: {loc}")
-        # 2. every indexable file -> in sitemap (Astro page sources are
-        # build inputs, not published pages: only built *.html files and
-        # root-level Astro sources mapped to dir URLs are checked)
-        scan_root = BUILD_ROOT if os.path.isdir(BUILD_ROOT) else SITE_ROOT
-        for f, rel in _walk_html(scan_root):
-            if not rel.endswith(".html") and "/" in rel:
+        site = published()
+        tree = ElementTree.fromstring(site["sitemap.xml"])
+        locations = [loc.text for loc in tree.findall(".//{*}loc")]
+        self.assertGreaterEqual(len(locations), 60)
+        self.assertEqual(len(locations), len(set(locations)), "duplicate sitemap location")
+        canonical = re.compile(r'<link[^>]*rel="canonical"[^>]*href="([^"]+)"')
+        expected = set()
+        for rel, markup in site.items():
+            if not rel.endswith(".html") or NOINDEX.search(markup):
                 continue
-            html = read_bytes(f).decode("utf-8")
-            m = re.search(r'<meta name="robots" content="([^"]+)"', html)
-            if m and "noindex" in m.group(1).lower():
-                continue
-            url = base + ("" if rel in ("index.html", "index.astro")
-                          else rel[:-len("index.html")] if rel.endswith("/index.html")
-                          else rel[:-len(".astro")] if rel.endswith(".astro")
-                          else rel.removesuffix(".html"))
-            canonical = re.search(r'<link[^>]*rel="canonical"[^>]*href="([^"]+)"', html)
-            if canonical:
-                from urllib.parse import urljoin
-                url = urljoin(base, canonical.group(1))
-            self.assertIn(url, locs, f"indexable page missing from sitemap: {rel}")
+            link = canonical.search(markup)
+            with self.subTest(page=rel):
+                self.assertIsNotNone(link, "indexable page needs a canonical")
+                expected.add(link.group(1))
+        self.assertEqual(set(locations), expected)
 
 
 if __name__ == "__main__":

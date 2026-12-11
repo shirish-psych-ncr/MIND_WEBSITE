@@ -54,7 +54,7 @@
     ]
   };
 
-  const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slug = (value) => value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
   const text = (selector, root = document) => root.querySelector(selector)?.textContent?.replace(/\s+/g, " ").trim() || "";
   const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content?.trim() || "";
 
@@ -79,7 +79,13 @@
     if (article.querySelector(".article-toc")) return;
     const headings = [...article.querySelectorAll("h2")];
     if (headings.length < 2) return;
-    headings.forEach((heading) => { if (!heading.id) heading.id = slug(heading.textContent || "section"); });
+    headings.forEach((heading, index) => {
+      if (heading.id) return;
+      const base = slug(heading.textContent || "") || "section";
+      let id = base;
+      for (let suffix = index + 1; document.getElementById(id); suffix++) id = `${base}-${suffix}`;
+      heading.id = id;
+    });
     const nav = document.createElement("nav");
     nav.className = "article-toc";
     nav.setAttribute("aria-label", "Contents");
@@ -122,7 +128,7 @@
   }
 
   function addRelated(article, file) {
-    const links = related[file] || related[file.replace(/\.html$/i, "")];
+    const links = related[file] || related[`${file}.html`];
     if (!links || article.querySelector(".article-related")) return;
     const aside = document.createElement("aside");
     aside.className = "article-related surface panel";

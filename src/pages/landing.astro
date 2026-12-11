@@ -23,7 +23,7 @@ const headExtra = String.raw`
         <div class="mg-hero-head">
           <span class="mg-pill mg-pill--soft"><span class="mg-dot" aria-hidden="true"></span>Neuropsychiatric clinic &amp; training institute · Greater Noida, Delhi NCR</span>
           <h1 id="mg-hero-title">Care for your mind. <span class="mg-accent">Training for future clinicians.</span></h1>
-          <p>Mind Grace offers confidential psychiatric and counselling consultations, with all child-related care through Aasha Early Intervention Centre in Gamma II, Greater Noida — and supervised clinical training for psychology and medical students.</p>
+          <p class="seo-answer">Mind Grace offers confidential psychiatric and counselling consultations, with all child-related care through Aasha Early Intervention Centre in Gamma II, Greater Noida — and supervised clinical training for psychology and medical students.</p>
         </div>
 
         <div class="mg-gateways">
@@ -591,6 +591,8 @@ const headExtra = String.raw`
 
       // Fast-connect portal: patient / academic form tabs.
       const CLINIC_WHATSAPP = '919667863295';
+      const hindi = document.documentElement.lang.startsWith('hi');
+      const label = (english, translation) => hindi ? translation : english;
       const formTabs = Array.from(document.querySelectorAll('[data-form-target]'));
       const panels = {
         'patient-form-container': document.getElementById('patient-form-container'),
@@ -611,7 +613,7 @@ const headExtra = String.raw`
               if (form) {
                 form.hidden = false;
                 const submit = form.querySelector('button[type="submit"]');
-                if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); submit.querySelector('span').textContent = 'Send enquiry via WhatsApp'; }
+                if (submit) { submit.disabled = false; submit.removeAttribute('aria-busy'); submit.querySelector('span').textContent = label('Send enquiry via WhatsApp', 'WhatsApp पर पूछताछ करें'); }
               }
             }
           }
@@ -634,12 +636,14 @@ const headExtra = String.raw`
           event.preventDefault();
           if (!form.reportValidity()) return;
           const submit = form.querySelector('button[type="submit"]');
-          if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.querySelector('span').textContent = 'Opening WhatsApp…'; }
-          const kind = form.dataset.contactForm === 'academic' ? 'Training enquiry' : 'Appointment enquiry';
+          if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.querySelector('span').textContent = label('Opening WhatsApp…', 'WhatsApp खुल रहा है…'); }
+          const kind = form.dataset.contactForm === 'academic'
+            ? label('Training enquiry', 'प्रशिक्षण के बारे में पूछताछ')
+            : label('Appointment enquiry', 'अपॉइंटमेंट के बारे में पूछताछ');
           const lines = Array.from(form.elements)
             .filter((el) => el.name && el.value && el.type !== 'submit')
             .map((el) => `${el.tagName === 'SELECT' ? el.selectedOptions[0].text : el.value}`);
-          const message = encodeURIComponent(`${kind} (Mind Grace landing page)\n` + lines.join('\n'));
+          const message = encodeURIComponent(`${kind} ${label('(Mind Grace landing page)', '(माइंड ग्रेस वेबसाइट)')}\n` + lines.join('\n'));
           window.open(`https://wa.me/${CLINIC_WHATSAPP}?text=${message}`, '_blank', 'noopener');
           form.reset();
           form.hidden = true;

@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const hindi = document.documentElement.lang.startsWith("hi");
+  const message = (english, translation) => hindi ? translation : english;
   const formSection = document.getElementById("booking-form-section")
     || document.getElementById("bookingFormSection");
   const qualifications = document.getElementById("qualifications");
@@ -36,15 +38,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const markFormLoaded = () => {
     clearTimeout(formLoadTimeout);
+    if (!iframe?.hasAttribute("src")) return;
     formWrapper?.classList.add("is-loaded");
     formWrapper?.classList.remove("is-error");
-    announce("Appointment form loaded. Share only the basic details needed for routine appointment coordination.");
+    announce(message("Appointment form loaded. Share only the basic details needed for routine appointment coordination.", "अपॉइंटमेंट फ़ॉर्म खुल गया है। अपॉइंटमेंट के लिए केवल ज़रूरी जानकारी साझा करें।"));
   };
 
   const markFormError = () => {
     clearTimeout(formLoadTimeout);
     formWrapper?.classList.add("is-error");
-    announce("The appointment form could not be loaded. Please call or email the clinic for routine booking help.");
+    announce(message("The appointment form could not be loaded. Please call or email the clinic for routine booking help.", "अपॉइंटमेंट फ़ॉर्म नहीं खुल सका। कृपया क्लिनिक को फ़ोन करें या ईमेल भेजें।"));
   };
 
   // Set timeout for form loading
@@ -59,18 +62,13 @@ document.addEventListener("DOMContentLoaded", () => {
   iframe?.addEventListener("load", markFormLoaded);
   iframe?.addEventListener("error", markFormError);
   
-  // Start timeout when form is opened
-  document.querySelector("[data-open-embedded-booking]")?.addEventListener("click", () => {
-    setFormLoadTimeout();
-  });
-
   const revealBooking = (event) => {
     event?.preventDefault();
     if (!formSection) return;
     qualifications?.classList.add("hidden");
     formSection.classList.remove("hidden");
     formSection.removeAttribute("hidden");
-    announce("Booking form is now visible. Please complete the form below.");
+    announce(message("Read the notice below before opening the appointment form.", "अपॉइंटमेंट फ़ॉर्म खोलने से पहले नीचे दी गई सूचना पढ़ें।"));
     formSection.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     requestAnimationFrame(() => formSection.querySelector("input, select, textarea")?.focus());
   };
@@ -80,22 +78,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!consent?.checked) {
       if (consentError) consentError.hidden = false;
       consent?.focus();
-      announce("Please confirm the privacy and emergency-use notice before opening the form.");
+      announce(message("Please confirm the privacy and emergency-use notice before opening the form.", "फ़ॉर्म खोलने से पहले गोपनीयता और आपातकालीन उपयोग की सूचना पढ़कर पुष्टि करें।"));
       return;
     }
     if (consentError) consentError.hidden = true;
+    if (!iframe?.dataset.src || iframe.hasAttribute("src")) return;
     if (gate) gate.hidden = true;
-    if (iframe) iframe.hidden = false;
+    iframe.src = iframe.dataset.src;
+    iframe.hidden = false;
+    setFormLoadTimeout();
     formWrapper?.classList.remove("is-error");
-    iframe?.focus();
-    announce("Appointment form opened. Share only the basic details needed for routine appointment coordination.");
-    // Custom analytics event (no PII) via Amplitude Browser SDK wrapper.
-    if (window.mgAnalytics) {
-      window.mgAnalytics.track('Booking Form Opened', {
-        page_path: window.location.pathname,
-        has_consent: Boolean(consent?.checked)
-      });
-    }
+    iframe.focus();
+    announce(message("Loading the appointment form.", "अपॉइंटमेंट फ़ॉर्म खुल रहा है।"));
   });
   sticky?.addEventListener("click", (event) => {
     if (formSection?.classList.contains("hidden") || formSection?.hasAttribute("hidden")) {

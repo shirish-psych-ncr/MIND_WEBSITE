@@ -1,0 +1,63 @@
+.locale-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: fit-content;
+  min-height: 44px;
+  margin-inline: auto var(--mg-page-gutter, 1rem);
+  padding-inline: .75rem;
+  color: var(--mg-link);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  font-weight: 700;
+}
+
+.locale-switch:focus-visible {
+  outline: 3px solid var(--mg-focus);
+  outline-offset: -3px;
+}
+
+html[lang="hi-IN"] body {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif;
+}
+
+html[lang="hi-IN"] :is(h1, h2, h3, h4, .site-header, .site-footer, .mobile-nav-panel) {
+  font-family: inherit;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html[lang="hi-IN"] .form-wrapper::before {
+  content: "अपॉइंटमेंट फ़ॉर्म खुल रहा है…";
+}
+
+html[lang="hi-IN"] .form-wrapper.is-error::before {
+  content: "फ़ॉर्म नहीं खुल सका। पेज फिर से खोलें या क्लिनिक से संपर्क करें।";
+}
+
+html[lang="hi-IN"] body .gallery-thumb.is-error::after {
+  content: "तस्वीर उपलब्ध नहीं है";
+}
+
+html[data-brand="aasha"]:not(.a11y-contrast) {
+  --mg-link: #a51d24;
+  --mg-link-hover: #84151a;
+  --mg-accent: #c92329;
+  --mg-surface-soft: #fff3d5;
+  --mg-focus: #a51d24;
+  --aasha-gold: #efa000;
+}
+
+html[data-brand="aasha"][data-theme="dark"]:not(.a11y-contrast) {
+  --mg-link: #ffb9ba;
+  --mg-link-hover: #fff3d5;
+  --mg-accent: #ff9b9d;
+  --mg-surface-soft: #3e221d;
+  --mg-focus: #efa000;
+}
+
+html[data-brand="aasha"]:not(.a11y-contrast) .breadcrumbs {
+  border-inline-start: .25rem solid var(--aasha-gold);
+  padding-inline-start: .625rem;
+}
