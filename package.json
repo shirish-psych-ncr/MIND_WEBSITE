@@ -46,10 +46,10 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
-    "astro": "7.3.5",
+    "astro": "7.4.7",
     "parse5": "6.0.1",
     "playwright": "^1.57.0",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "wrangler": "4.158.0"
   },
