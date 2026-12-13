@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
     qualifications?.classList.add("hidden");
     formSection.classList.remove("hidden");
     formSection.removeAttribute("hidden");
+    if (sticky) sticky.hidden = true;
     announce(message("Read the notice below before opening the appointment form.", "अपॉइंटमेंट फ़ॉर्म खोलने से पहले नीचे दी गई सूचना पढ़ें।"));
     formSection.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
     requestAnimationFrame(() => formSection.querySelector("input, select, textarea")?.focus());
@@ -91,11 +92,15 @@ document.addEventListener("DOMContentLoaded", () => {
     iframe.focus();
     announce(message("Loading the appointment form.", "अपॉइंटमेंट फ़ॉर्म खुल रहा है।"));
   });
-  sticky?.addEventListener("click", (event) => {
-    if (formSection?.classList.contains("hidden") || formSection?.hasAttribute("hidden")) {
-      revealBooking(event);
-    }
-  });
+  const heroAction = document.getElementById("heroStartBooking");
+  if (sticky && heroAction && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      const formIsClosed = formSection?.hasAttribute("hidden") || formSection?.classList.contains("hidden");
+      sticky.hidden = !formIsClosed || entry.isIntersecting || entry.boundingClientRect.bottom > 0;
+    });
+    observer.observe(heroAction);
+    sticky.addEventListener("click", revealBooking);
+  }
 
   if (window.location.hash === "#booking-form-section") revealBooking();
 });

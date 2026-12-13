@@ -212,8 +212,69 @@ test('Hindi fallback navigation works without JavaScript', async () => {
   }
 });
 
-test('every staging route renders in Chromium', { timeout: 240000, skip: !process.env.STAGING_FULL_SWEEP }, async () => {
+test('mobile page hierarchy keeps booking, clinician photos and directions usable', async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    await context.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto(origin + '/en/services');
+    assert.equal(await page.locator('.header-actions [data-locale-switch]').count(), 1);
+    const button = await page.locator('.services-hero .btn-primary').boundingBox();
+    assert.ok(button.height >= 44 && button.height < 88);
+
+    await page.goto(origin + '/en/book');
+    const title = await page.locator('h1').boundingBox();
+    const aasha = await page.locator('main .aasha-care').boundingBox();
+    assert.ok(title.y < aasha.y);
+    assert.equal(await page.locator('.mobile-sticky-cta').isVisible(), false);
+
+    await page.goto(origin + '/en/doctors');
+    const photo = page.locator('img[src$="dr-sana-firdous-personal-photo.webp"]');
+    await photo.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('img[src$="dr-sana-firdous-personal-photo.webp"]').naturalWidth > 0);
+    assert.ok((await photo.boundingBox()).width > 200);
+
+    await page.goto(origin + '/en/location');
+    assert.equal(await page.locator('#leaflet-map').isVisible(), false);
+    assert.equal(await page.locator('#clinic-map-fallback a').isVisible(), true);
+    assert.ok((await page.locator('.location-approach-photos img').first().boundingBox()).height <= 225);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('the Butterfly Tapper and wide reading tables stay usable at a narrow width', async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    await context.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+    const page = await context.newPage();
+    for (const locale of ['en', 'hi']) {
+      await page.goto(origin + '/' + locale + '/tools/butterfly-tapper');
+      await page.locator('#L').tap();
+      await page.locator('.core.ready').waitFor();
+      const stage = await page.locator('.tapper-container').boundingBox();
+      const canvas = await page.locator('#ui-canvas').boundingBox();
+      assert.ok(Math.abs(stage.width - canvas.width) < 1 && Math.abs(stage.height - canvas.height) < 1);
+      await page.locator('.footer-bottom a').first().scrollIntoViewIfNeeded();
+      assert.ok(await page.evaluate(() => scrollY > 0));
+
+      await page.goto(origin + '/' + locale + '/aasha/resources/daily-comfort-diary');
+      await page.waitForFunction(() => document.querySelector('.comparison-scroll').tabIndex === 0);
+      assert.equal(await page.locator('.table-hint').first().isVisible(), true);
+      await page.locator('.comparison-scroll').first().focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.querySelector('.comparison-scroll').scrollLeft > 0);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('every staging route renders on mobile and desktop in Chromium', { timeout: 480000, skip: !process.env.STAGING_FULL_SWEEP }, async () => {
   const { routes } = await fetch(origin + '/locale-manifest.json').then(response => response.json());
+  const views = [390, 1366].flatMap(width => routes.map(route => ({ route, width })));
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce' });
@@ -236,11 +297,11 @@ test('every staging route renders in Chromium', { timeout: 240000, skip: !proces
           errors.push(`${response.status()} ${new URL(response.url()).pathname}`);
         }
       });
-      while (next < routes.length) {
-        const route = routes[next++];
+      while (next < views.length) {
+        const { route, width } = views[next++];
         errors = [];
         try {
-          await page.setViewportSize({ width: route.startsWith('/hi/') ? 427 : 1440, height: 800 });
+          await page.setViewportSize({ width, height: 800 });
           const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 20000 });
           if (response.status() !== 200) errors.push(`navigation status ${response.status()}`);
           if (!(await page.locator('main').count())) errors.push('missing main landmark');
@@ -248,7 +309,7 @@ test('every staging route renders in Chromium', { timeout: 240000, skip: !proces
         } catch (error) {
           errors.push(error.message.split('\n')[0]);
         }
-        if (errors.length) issues.push([route, ...new Set(errors)]);
+        if (errors.length) issues.push([route, width, ...new Set(errors)]);
       }
       await page.close();
     }));

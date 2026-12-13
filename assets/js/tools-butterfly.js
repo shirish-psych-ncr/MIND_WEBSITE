@@ -63,11 +63,11 @@
     right: document.getElementById('R'),
     label: document.getElementById('label'),
     gearBtn: document.getElementById('gear-btn'),
-    body: document.getElementById('butterfly-body')
+    stage: document.querySelector('.tapper-container')
   };
 
   // Early exit if critical elements missing
-  if (!elements.canvas || !elements.trailCanvas || !elements.left || !elements.right || !elements.label) {
+  if (!elements.stage || !elements.canvas || !elements.trailCanvas || !elements.left || !elements.right || !elements.label) {
     console.warn('Butterfly Tapper: Required elements not found');
     return;
   }
@@ -125,7 +125,7 @@
    * Handle canvas resizing with DPR optimization and performance
    */
   function resize() {
-    const rect = document.body.getBoundingClientRect();
+    const rect = elements.stage.getBoundingClientRect();
     state.dimensions.width = Math.max(1, Math.round(rect.width));
     state.dimensions.height = Math.max(1, Math.round(rect.height));
     state.dimensions.dpr = Math.min(window.devicePixelRatio || 1, CONFIG.CANVAS.MAX_DPR);
@@ -148,9 +148,10 @@
    */
   function getCenter(element) {
     const rect = element.getBoundingClientRect();
+    const stage = elements.stage.getBoundingClientRect();
     return {
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2
+      x: rect.left - stage.left + rect.width / 2,
+      y: rect.top - stage.top + rect.height / 2
     };
   }
 
@@ -241,7 +242,7 @@
     if (!supportsFullscreen() || state.isFullscreen) return false;
 
     try {
-      const elem = document.documentElement;
+      const elem = elements.stage;
       const requestFullscreen = 
         elem.requestFullscreen ||
         elem.webkitRequestFullscreen ||
@@ -584,7 +585,7 @@
     prefersReducedMotion.addEventListener?.('change', resize);
 
     state.resizeObserver = new ResizeObserver(resize);
-    state.resizeObserver.observe(document.body);
+    state.resizeObserver.observe(elements.stage);
     
     // Store cleanup functions
     state.cleanupFunctions.push(() => {

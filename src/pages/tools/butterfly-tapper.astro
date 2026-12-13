@@ -77,86 +77,27 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
 
   <!-- Skip Link -->
   <!-- EMERGENCY BANNER WITH MARQUEE -->
-  
 
 
-<!-- MOBILE NAV OVERLAY -->
-  <div class="mobile-nav-overlay" id="mobile-nav-overlay" hidden></div>
 
-  <!-- MOBILE NAV PANEL - Simplified -->
-  <nav class="mobile-nav-panel" id="mobile-nav-panel" aria-label="Mobile navigation" inert hidden>
-    <div class="mobile-nav-header">
-      <h2>Menu</h2>
-      <button type="button" class="close-mobile-menu" aria-label="Close menu">
-        <i data-lucide="x" style="width:24px;height:24px" aria-hidden="true"></i>
-      </button>
-    </div>
-    <div class="mobile-nav-content">
-      <div class="mobile-nav-section">
-        <div class="mobile-nav-section-title">Explore</div>
-        <ul class="mobile-nav-list">
-          <li><a href="/about">About Us</a></li>
-          <li><a href="/services">Our Services</a></li>
-          <li><a href="/process">What to Expect</a></li>
-          <li><a href="/location">Find Us</a></li>
-          <li><a href="/contact">Contact</a></li>
-        </ul>
-      </div>
-
-      <div class="mobile-nav-section">
-        <div class="mobile-nav-section-title">Resources &#x26; Tools</div>
-        <ul class="mobile-nav-list">
-          <li><a href="/gallery">Gallery</a></li>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/book">Resource Book</a></li>
-          <li><a href="/resources">Resources</a></li>
-          <li><a href="/faq#common-questions">Frequently asked questions</a></li>
-        </ul>
-      </div>
-
-      <div class="mobile-nav-section">
-        <div class="mobile-nav-section-title">Therapeutic Tools</div>
-        <ul class="mobile-nav-list">
-          <li><a href="/tools/guided-breathing">Guided Breathing</a></li>
-          <li><a href="/tools/butterfly-tapper">Butterfly Tapper</a></li>
-          <li><a href="/tools/eye-movement">Eye Movement</a></li>
-          <li><a href="/tools/hypnos-fractal">Hypnotic Fractal</a></li>
-          <li><a href="/tools/horizon-scan">Horizon Scan</a></li>
-          <li><a href="/tools/leaf-on-stream">Leaf on Stream</a></li>
-        </ul>
-      </div>
-
-      <div class="mobile-nav-section">
-        <a href="/book" class="cta-button">Book Appointment</a>
-      </div>
-    </div>
-  </nav>
-
-<!-- MOBILE NAV OVERLAY -->
-
-<!-- MOBILE NAV PANEL -->
-
-<!-- Visual Layers -->
-<div id="supernova"></div>
-<canvas id="trail-canvas" aria-hidden="true"></canvas>
-<canvas id="ui-canvas" aria-hidden="true"></canvas>
-
-<!-- UI Elements -->
-<button id="gear-btn" type="button" aria-label="Pause butterfly tapper" aria-pressed="false"><i data-lucide="settings" aria-hidden="true"></i></button>
-<div class="status-overlay" role="status" aria-live="polite" aria-atomic="true">
-    <div class="status-text" id="label">Tap Screen to Begin</div>
-</div>
-
-<!-- Interaction Cores -->
 <main id="main-content" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/resources">Therapeutic Tools</a></li><li aria-current="page">Butterfly Tapper</li></ol></nav>
 <h1 class="tool-page-title">Butterfly tapping for a brief grounding pause</h1>
 <div class="seo-answer"><strong>What this tool does:</strong> Butterfly tapping is a bilateral grounding exercise from Mind Grace Neuropsychiatric Clinic — cross your arms over your chest and alternate gentle taps on each shoulder to calm routine stress in about a minute.</div>
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/resources">Therapeutic Tools</a></li><li aria-current="page">Butterfly Tapper</li></ol></nav>
 
   <!-- Scroll Progress Bar -->
   <div class="scroll-progress" aria-hidden="true"><div class="progress"><div class="progress-bar" data-progress=""></div></div></div>
 
   <div class="tapper-container">
+    <div id="supernova"></div>
+    <canvas id="trail-canvas" aria-hidden="true"></canvas>
+    <canvas id="ui-canvas" aria-hidden="true"></canvas>
+
+
+    <button id="gear-btn" type="button" aria-label="Pause butterfly tapper" aria-pressed="false"><i data-lucide="settings" aria-hidden="true"></i></button>
+    <div class="status-overlay" role="status" aria-live="polite" aria-atomic="true">
+        <div class="status-text" id="label">Tap Screen to Begin</div>
+    </div>
     <button type="button" id="L" class="core" aria-label="Tap left side"><span class="core-inner"></span></button>
     <button type="button" id="R" class="core" aria-label="Tap right side"><span class="core-inner"></span></button>
   </div>

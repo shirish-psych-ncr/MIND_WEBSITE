@@ -100,7 +100,7 @@ startMarkup = startMarkup
   .trim();
 ---
 <!DOCTYPE html>
-<html lang="en-IN" dir="ltr">
+<html lang="en-IN" dir="ltr" data-design-system="rose-editorial" data-brand={/^\/aasha(?:\/|$)/.test(canonicalPath) ? 'aasha' : undefined}>
 <head>
 <meta charset="UTF-8">
 {headExtra && <Fragment set:html={rawMarkup(headExtra)} />}

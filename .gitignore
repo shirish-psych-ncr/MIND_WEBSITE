@@ -2,4 +2,5 @@ dist/
 .astro/
 node_modules/
 output/staging/
+output/page-review/
 __pycache__/

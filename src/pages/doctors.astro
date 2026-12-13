@@ -134,6 +134,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         }
         .doctor-image-frame {
             position: relative;
+            width: 100%;
             aspect-ratio: 3/4;
             border-radius: var(--radius-md);
             overflow: hidden;
@@ -142,6 +143,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         }
         .doctor-image-frame img,
         .doctor-image-frame svg {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -375,7 +377,6 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
     <!-- MOBILE NAV PANEL -->
 
     <main id="main-content" tabindex="-1">
-<AashaCare />
       <div class="seo-answer"><strong>Direct answer:</strong> The clinical team at Mind Grace Neuropsychiatric Clinic, Greater Noida, is led by Dr. Anita Sharma, a consultant psychiatrist, supported by psychologists and therapists delivering counselling, therapy and assessments.</div>
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Our Doctors</li></ol></nav>
 
@@ -589,7 +590,9 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
                 </div>
             </div>
         </section>
-    </main>
+
+<AashaCare />
+</main>
 
     <!-- Footer -->
 </Layout>

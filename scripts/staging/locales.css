@@ -17,6 +17,14 @@
   outline-offset: -3px;
 }
 
+body .site-header[data-shared-shell] .header-actions .locale-switch {
+  flex: none;
+  min-width: 44px;
+  margin: 0;
+  padding-inline: .25rem;
+  font-size: .875rem;
+}
+
 html[lang="hi-IN"] body {
   font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif;
 }

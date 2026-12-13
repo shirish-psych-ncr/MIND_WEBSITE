@@ -1,131 +1,129 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import '../styles/home.css';
 
-const headExtra = String.raw`
+const headExtra = `
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f4ed" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1d1217" media="(prefers-color-scheme: dark)">
-  <meta name="author" content="Mind Grace Neuropsychiatric Clinic">
-  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#fffaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#24141e" media="(prefers-color-scheme: dark)">
   <title>Mind Grace Neuropsychiatric Clinic, Greater Noida</title>
   <meta name="description" content="Psychiatry, therapy, and psychological assessment for adults in Greater Noida, with child development care through Aasha. Book an in-clinic or online appointment.">
   <link rel="canonical" href="https://mindgracencr.in/">`;
+
+const services = [
+  { title: 'Neuropsychiatric assessment', text: 'Talk through changes in mood, attention, memory or sleep and how they affect your daily life.', href: '/assessments', petals: 16, radius: 23 },
+  { title: 'Early intervention', text: 'Explore support for your child’s communication, play and daily routines through Aasha.', href: '/child-development', petals: 6, radius: 16 },
+  { title: 'Medication management', text: 'Discuss benefits, possible side effects and what to review at your next appointment.', href: '/psychiatry', petals: 12, radius: 19 },
+];
+const pathways = [
+  { id: 'individual', label: 'Individual therapy', title: 'Time to talk things through', text: 'Start with a moment that felt difficult. A therapist can help you understand what happened and explore a different way to respond.', href: '/therapy' },
+  { id: 'family', label: 'Family therapy', title: 'A conversation as a family', text: 'Explore how recurring disagreements affect each person and consider what might help at home.', href: '/therapy' },
+  { id: 'psychiatry', label: 'Psychiatry', title: 'A medical perspective', text: 'Review your symptoms, physical health and past treatment with a psychiatrist, then discuss options that fit your needs.', href: '/psychiatry' },
+];
+const questions = [
+  { title: 'What happens at the first assessment?', text: 'You can discuss what brought you in, when it started and what you’d like help with. Bring previous reports or prescriptions if you have them.', href: '/process', link: 'What to expect' },
+  { title: 'Can I have a video consultation?', text: 'Ask the clinic whether your appointment can take place online.', href: '/teleconsultation', link: 'Online appointments' },
+  { title: 'Who can see my information?', text: 'You can ask your clinician who can access your information and when it may need to be shared before you discuss personal details.', href: '/privacy', link: 'Read the privacy notice' },
+];
 ---
 
-<Layout headExtra={headExtra}>
-  <main id="main-content" tabindex="-1">
-    <section class="pn-hero wrap" aria-labelledby="pn-hero-title">
-      <div class="pn-hero-copy">
-        <p class="eyebrow"><span class="mini-line" aria-hidden="true"></span> MIND GRACE · GREATER NOIDA</p>
-        <h1 id="pn-hero-title">Mind Grace Neuropsychiatric Clinic<br><em>in Greater Noida</em></h1>
-        <p class="pn-intro seo-answer">Clear, unhurried psychiatric and psychological care for adults — and dedicated child development support for families. Start wherever it fits you best.</p>
-        <div class="pn-actions">
-          <a class="btn btn--primary" href="/services">Explore care <span aria-hidden="true">↗</span></a>
-          <a class="pn-text-link" href="#start-here">Choose your path <span aria-hidden="true">↓</span></a>
+<Layout headExtra={headExtra} bodyClass="reference-home">
+  <main id="main-content" class="mg-home" tabindex="-1">
+    <section class="mg-home-hero" aria-labelledby="home-title">
+      <div class="mg-home-wrap mg-home-hero-grid">
+        <div class="mg-home-copy">
+          <p class="mg-home-kicker">Mind Grace Neuropsychiatric Clinic · Greater Noida</p>
+          <h1 id="home-title">Clarity in every <em>neural pathway.</em></h1>
+          <p class="seo-answer">Psychiatry and therapy for adults, with early intervention for children through Aasha. Tell us what’s changed in daily life, and we’ll help you decide where to start.</p>
+          <div class="mg-home-actions">
+            <a class="mg-home-button" href="/book">Book a visit <span aria-hidden="true">↗</span></a>
+            <a class="mg-home-link" href="#services">Explore services <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
-        <p class="pn-footnote">Gamma II, Greater Noida · In-clinic and online</p>
+        <div class="mg-home-art">
+          <label class="mg-home-motion">
+            <input type="checkbox" aria-label="Pause artwork" />
+            <span aria-hidden="true"></span>
+          </label>
+          <div class="mg-home-bloom">
+            <img src="/assets/images/home-bloom.svg" width="600" height="600" alt="" fetchpriority="high" />
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="start-here" class="pn-section wrap" aria-labelledby="care-options-title">
-      <div class="pn-heading">
-        <h2 id="care-options-title">Where would you like to start?</h2>
+    <section id="services" class="mg-home-section mg-home-wrap" aria-labelledby="home-services">
+      <p class="mg-home-kicker">Our services</p>
+      <h2 id="home-services">How we can <em>help</em></h2>
+      <div class="mg-home-cards">
+        {services.map(({ title, text, href, petals, radius }) => (
+          <article>
+            <svg aria-hidden="true" viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
+              {Array.from({ length: petals }, (_, i) => <ellipse cy="-13" rx={radius} ry="32" transform={`rotate(${i * 360 / petals})`} />)}
+            </svg>
+            <h3><a href={href}>{title} <span aria-hidden="true">↗</span></a></h3>
+            <p>{text}</p>
+          </article>
+        ))}
       </div>
-      <div class="pn-audience-paths">
-        <a href="/services"><strong>I need care for myself</strong><span>Psychiatry, therapy, and assessments for adults</span></a>
-        <a href="/child-development"><strong>I'm asking for my child</strong><span>Developmental support and parent guidance through Aasha</span></a>
-        <a href="/academic-training"><strong>I'm a student or trainee</strong><span>Internships, workshops, and clinical guides</span></a>
-        <a href="/blog"><strong>I'm here to understand more</strong><span>Mental health articles and free self-help tools</span></a>
+    </section>
+
+    <section id="start-here" class="mg-home-section mg-home-path" aria-labelledby="home-path">
+      <div class="mg-home-wrap mg-home-split">
+        <div>
+          <p class="mg-home-kicker">Our approach</p>
+          <h2 id="home-path">Where would you like to <em>begin?</em></h2>
+        </div>
+        <fieldset class="mg-home-options">
+          <legend class="visually-hidden">Care options</legend>
+          <div class="mg-home-radio">
+            {pathways.map(({ id, label }, index) => (
+              <label><input type="radio" name="home-care" value={id} checked={index === 0} /><span>{label}</span></label>
+            ))}
+          </div>
+          {pathways.map(({ id, title, text, href }) => (
+            <div class="mg-home-option" data-care={id}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <a class="mg-home-link" href={href}>Explore this care option <span aria-hidden="true">↗</span></a>
+            </div>
+          ))}
+        </fieldset>
+      </div>
+    </section>
+
+    <section id="faq" class="mg-home-section mg-home-wrap mg-home-split" aria-labelledby="home-faq">
+      <div>
+        <p class="mg-home-kicker">Common questions</p>
+        <h2 id="home-faq">Before your <em>visit</em></h2>
+      </div>
+      <div class="mg-home-questions">
+        {questions.map(({ title, text, href, link }) => (
+          <details name="home-faq">
+            <summary>{title}</summary>
+            <p>{text}</p>
+            <a class="mg-home-link" href={href}>{link} <span aria-hidden="true">↗</span></a>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="mg-home-section mg-home-visit" aria-labelledby="home-visit">
+      <div class="mg-home-wrap mg-home-split">
+        <div>
+          <p class="mg-home-kicker">Gamma II · Greater Noida</p>
+          <h2 id="home-visit">Book a <em>visit</em></h2>
+          <div class="mg-home-actions">
+            <a class="mg-home-button" href="/book">Request an appointment <span aria-hidden="true">↗</span></a>
+            <a class="mg-home-link" href="/location">Find the clinic <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="mg-home-more">
+          <a href="/academic-training">Explore clinical training <span aria-hidden="true">↗</span></a>
+          <a href="/blog">Read mental health guides <span aria-hidden="true">↗</span></a>
+          <a href="/resources">Find self-help tools <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </section>
   </main>
-
-  <style is:global>
-    .pn-hero{display:block;width:min(100% - 2rem,var(--mg-wide-max,1220px));margin-inline:auto;padding-block:clamp(2.5rem,6vw,4.5rem)}
-    .pn-hero .eyebrow,.pn-heading .eyebrow{display:flex;align-items:center;gap:.6rem;margin:0 0 1rem;color:var(--mg-link);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-    .mini-line{display:inline-block;width:2rem;height:2px;background:currentColor;flex:0 0 auto}
-    .pn-hero h1{margin:0 0 1.25rem;font-size:clamp(2.3rem,5.5vw,3.9rem);line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
-    .pn-hero h1 em,.pn-heading h2 em{font-style:normal;color:var(--mg-accent)}
-    .pn-intro{max-width:46ch;margin:0 0 1.6rem;font-size:clamp(1.02rem,1.6vw,1.2rem);line-height:1.65;color:var(--mg-ink-muted)}
-    .pn-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.25rem}
-    .pn-text-link{color:var(--mg-link);font-weight:800;text-decoration:none;border-bottom:2px solid currentColor;padding-bottom:.1rem}
-    .pn-text-link:hover,.pn-text-link:focus-visible{color:var(--mg-link-hover)}
-    .pn-footnote{margin:1.4rem 0 0;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mg-ink-muted)}
-    .pn-section{padding-block:clamp(2.75rem,6vw,4.5rem)}
-    .pn-heading{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.25rem 2rem;margin-bottom:2rem}
-    .pn-heading h2{margin:0;font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
-    .pn-heading-intro{max-width:38rem;margin:0;color:var(--mg-ink-muted);line-height:1.65}
-    .pn-list{display:grid;gap:1.1rem}
-    .pn-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:1.25rem;align-items:center;background:var(--mg-surface-strong);border:1px solid var(--mg-border-strong);border-radius:1rem;padding:1.25rem 1.5rem;text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s}
-    .pn-row:hover{border-color:var(--mg-link);box-shadow:0 14px 30px -20px rgb(40 23 29/.45)}
-    .pn-number{font-size:1rem;font-weight:800;color:var(--mg-border-strong)}
-    .pn-icon{width:3rem;height:3rem;border-radius:.7rem;background:var(--mg-surface-soft);border:1px solid var(--mg-border);display:grid;place-items:center;padding:.6rem}
-    .pn-icon span{display:block;width:100%;height:2px;border-radius:2px;background:var(--mg-link)}
-    .pn-icon-care{grid-template-rows:repeat(3,auto)}
-    .pn-icon-care span:nth-child(2){width:70%}
-    .pn-icon-care span:nth-child(3){width:45%}
-    .pn-icon-learn{grid-template-columns:repeat(2,1fr);gap:5px}
-    .pn-icon-learn span{width:100%;height:100%;background:transparent;border:2px solid var(--mg-link);border-radius:4px}
-    .pn-status{display:inline-flex;align-items:center;gap:.45rem;font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mg-ink-muted)}
-    .pn-status i{width:.5rem;height:.5rem;border-radius:50%;background:#0d9488;display:inline-block}
-    .pn-h3{display:block;margin:.35rem 0 .3rem;font-size:clamp(1.15rem,2.4vw,1.45rem);font-weight:800;color:var(--mg-ink-strong)}
-    .pn-p{display:block;color:var(--mg-ink-muted);font-size:.92rem;line-height:1.6;max-width:56ch}
-    .pn-arrow{font-size:1.2rem;font-weight:800;color:var(--mg-link)}
-    .pn-audience-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2rem;border-top:1px solid var(--mg-border);max-width:58rem}
-    .pn-audience-paths a{display:grid;gap:.2rem;min-width:0;padding:1.05rem .25rem;border-bottom:1px solid var(--mg-border);text-decoration:none}
-    .pn-audience-paths strong{font-size:1.1rem;color:var(--mg-link)}
-    .pn-audience-paths span{font-size:.9rem;line-height:1.45;color:var(--mg-ink-muted)}
-    .pn-audience-paths a:hover strong,.pn-audience-paths a:focus-visible strong{text-decoration:underline;text-underline-offset:.18em}
-    .pn-hero-copy {
-      padding: clamp(1.25rem, 5vw, 3.5rem);
-      border: 1px solid var(--mg-border);
-      border-radius: 1.5rem;
-      background: linear-gradient(145deg, color-mix(in srgb, var(--mg-accent) 9%, var(--mg-surface-strong)), var(--mg-surface-strong));
-    }
-    .pn-actions a, .pn-crumb a {
-      min-height: 44px;
-      align-items: center;
-    }
-    .pn-actions .pn-text-link {
-      display: inline-flex;
-      gap: .5rem;
-      border-bottom: 0;
-      text-decoration: underline;
-      text-underline-offset: .2em;
-    }
-    .pn-hero a:focus-visible, .pn-section a:focus-visible {
-      outline: 2px solid var(--mg-link);
-      outline-offset: 3px;
-    }
-    #care-options { scroll-margin-top: calc(var(--header-height, 5rem) + 1rem); }
-    #care-options ul {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-      gap: .75rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    #care-options li {
-      padding: .75rem 1rem;
-      border: 1px solid var(--mg-border);
-      border-radius: .8rem;
-      background: var(--mg-surface-strong);
-    }
-    #care-options a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      color: var(--mg-link);
-      font-weight: 700;
-      text-underline-offset: .2em;
-    }
-    @media (max-width: 480px) {
-      .pn-actions { align-items: stretch; flex-direction: column; gap: .5rem; }
-      .pn-actions a { justify-content: center; }
-    }
-    @media(max-width:640px){.pn-row{grid-template-columns:auto minmax(0,1fr)}.pn-number{grid-row:1}.pn-icon{display:none}.pn-arrow{display:none}.pn-copy{grid-column:2}}
-    @media(max-width:560px){.pn-audience-paths{grid-template-columns:1fr}}
-    @media(prefers-reduced-motion:reduce){.pn-row{transition:none;transform:none}}
-  </style>
 </Layout>

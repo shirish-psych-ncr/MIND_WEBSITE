@@ -260,7 +260,11 @@ for (const [file, source] of pages) {
     append(head, `<link rel="alternate" hreflang="x-default" href="${origin + localePath('en', route)}">`);
     append(head, '<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/assets/css/staging-locales.css"><script src="/assets/js/staging-locales.js" defer></script>');
     const alternate = locale === 'en' ? 'hi' : 'en';
-    append(header ?? body, `<a class="locale-switch" data-locale-switch href="${localePath(alternate, route)}" lang="${alternate}-IN" hreflang="${alternate}-IN">${locale === 'en' ? 'हिन्दी' : 'English'}</a>`);
+    let headerActions;
+    if (header) walk(header, node => {
+      if (attr(node, 'class')?.split(/\s+/).includes('header-actions')) headerActions = node;
+    });
+    append(headerActions ?? header ?? body, `<a class="locale-switch" data-locale-switch href="${localePath(alternate, route)}" lang="${alternate}-IN" hreflang="${alternate}-IN">${locale === 'en' ? 'हिन्दी' : 'English'}</a>`);
     if (locale === 'hi' && route === '/aasha/developmental-check-in') {
       const messages = Object.fromEntries(checkInStrings.map(text => [text, dictionary.get(key(text))]));
       append(head, `<script type="application/json" id="check-in-hindi-drafts">${JSON.stringify(messages).replaceAll('<', '\\u003c')}</script>`);

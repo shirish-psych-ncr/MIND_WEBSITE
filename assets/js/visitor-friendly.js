@@ -562,7 +562,6 @@
     document.body.dataset.chromeNormalized = "true";
     document.body.dataset.shellBound = "true";
     window.dispatchEvent(new Event("mindgrace:chrome-ready"));
-    ensureIcons();
     return { main, header, footer };
   }
 
@@ -579,7 +578,7 @@
   }
 
   function enhanceBreadcrumbs(main) {
-    if (!main || pageKey(currentFile()) === "index") return;
+    if (!main || pageKey(currentFile()) === "index" || /^\/(en|hi)\/?$/.test(location.pathname)) return;
     // Editorial collections supply a deliberate hierarchy and matching JSON-LD.
     // Keep that server-rendered trail instead of inferring one from the URL.
     if (main.querySelector('nav[data-authored-breadcrumbs]')) return;
@@ -889,13 +888,18 @@
 
   function initializeRevealMotion() {
     const candidates = $$(".fade-in-up, .service-card, .feature-card, .condition-card, .testimonial-card, .article-card");
-    if (!candidates.length || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { candidates.forEach((element) => element.classList.add("is-visible")); return; }
+    if (!candidates.length) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      || document.documentElement.classList.contains("a11y-motion");
+    if (!("IntersectionObserver" in window) || reducedMotion) {
+      candidates.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
     const observer = new IntersectionObserver((entries, instance) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); instance.unobserve(entry.target); } }), { threshold: 0.08, rootMargin: "0px 0px -32px" });
     candidates.forEach((element) => observer.observe(element));
   }
 
   function initialize() {
-    document.documentElement.dataset.designSystem = "rose-serenity";
     ensureFinalStyles();
     const shell = normalizeSiteChrome();
     normalizeSafetyNotice();
@@ -903,17 +907,39 @@
     // Old migrated pages placed their summary before the breadcrumbs and
     // headline. Keep it with the introduction so visitors reach the title first.
     const main = shell?.main || $("main");
-    // Wide data remains scrollable with a keyboard, including after text zoom.
+    // Match the tab order to the tables that actually need horizontal scrolling.
+    const hindi = document.documentElement.lang.startsWith('hi');
+    const tableObserver = 'ResizeObserver' in window
+      ? new ResizeObserver(entries => entries.forEach(({ target }) => {
+        const region = target.closest('.comparison-scroll, .table-scroll, .table-responsive, .table-wrapper, .programme-tables');
+        if (!region) return;
+        const scrolls = region.scrollWidth > region.clientWidth + 1;
+        region.tabIndex = scrolls ? 0 : -1;
+        if (region.previousElementSibling?.classList.contains('table-hint')) {
+          region.previousElementSibling.hidden = !scrolls;
+        }
+      }))
+      : null;
     $$("table", main).forEach((table, index) => {
-      const wrapper = table.closest('.table-scroll, .table-responsive, .table-wrapper, .programme-tables');
-      const scrollTarget = wrapper || table;
-      scrollTarget.setAttribute('tabindex', '0');
+      const wrapper = table.closest('.comparison-scroll, .table-scroll, .table-responsive, .table-wrapper, .programme-tables');
       if (wrapper) {
+        wrapper.tabIndex = 0;
         wrapper.setAttribute('role', 'region');
         if (!wrapper.hasAttribute('aria-label') && !wrapper.hasAttribute('aria-labelledby')) {
           const heading = table.closest('section')?.querySelector('h2, h3');
-          wrapper.setAttribute('aria-label', (table.caption?.textContent || heading?.textContent || `Data table ${index + 1}`).trim().slice(0, 160));
+          wrapper.setAttribute('aria-label', (table.caption?.textContent || heading?.textContent || (hindi ? `तालिका ${index + 1}` : `Data table ${index + 1}`)).trim().slice(0, 160));
         }
+        if (tableObserver && !wrapper.previousElementSibling?.classList.contains('table-hint')) {
+          const hint = document.createElement('p');
+          hint.className = 'table-hint';
+          hint.hidden = true;
+          hint.textContent = hindi ? 'सभी कॉलम पढ़ने के लिए तालिका को बाएँ या दाएँ स्क्रॉल करें।' : 'Scroll the table sideways to read all columns.';
+          wrapper.before(hint);
+        }
+        // At narrow widths the table may retain a fixed minimum width while its wrapper resizes.
+        tableObserver?.observe(wrapper);
+      } else if (getComputedStyle(table).overflowX === 'auto') {
+        table.tabIndex = 0;
       }
     });
     const openingAnswer = main?.querySelector(':scope > .seo-answer');

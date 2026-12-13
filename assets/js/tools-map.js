@@ -1,1 +1,22 @@
-document.addEventListener("DOMContentLoaded",()=>{if("undefined"==typeof L)return; if(!document.getElementById("leaflet-map"))return;const e=L.map("leaflet-map",{scrollWheelZoom:!1}).setView([28.4910152,77.5132324],14);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.webp",{maxZoom:16,attribution:"&copy; OpenStreetMap contributors"}).addTo(e),L.marker([28.4910152,77.5132324]).addTo(e).bindPopup("Mind Grace Neuropsychiatric Clinic, Gamma-2, Greater Noida")});
+document.addEventListener("DOMContentLoaded", () => {
+  const target = document.getElementById("leaflet-map");
+  if (!target || !window.L) return;
+  const point = [28.4910152, 77.5132324];
+  target.hidden = false;
+  const map = L.map(target, { scrollWheelZoom: false }).setView(point, 14);
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 16,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  });
+  // If the map provider is blocked or offline, leave the directions link visible.
+  const timeout = setTimeout(() => {
+    map.remove();
+    target.hidden = true;
+  }, 4500);
+  tiles.once("tileload", () => clearTimeout(timeout));
+  tiles.addTo(map);
+  L.marker(point).addTo(map).bindPopup(
+    document.querySelector("#map-details-title")?.closest("section")?.querySelector("address")?.textContent.trim()
+    || "Mind Grace Neuropsychiatric Clinic, Gamma II",
+  );
+});
