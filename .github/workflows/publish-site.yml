@@ -23,10 +23,24 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Shipping only depends on the deterministic production build. The broader
-      # quality suite remains available locally via `npm run check`.
       - run: npm run build:ci
+      - name: Build English and Hindi staging
+        run: node scripts/localize-staging.mjs
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify staging routes and interactions
+        run: |
+          node scripts/serve-staging.mjs &
+          staging_pid=$!
+          trap 'kill "$staging_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused http://127.0.0.1:8766/locale-manifest.json > /dev/null
+          node --test tests/staging-locales.test.mjs
+      - name: Prepare bilingual Pages artifact
+        run: node scripts/localize-staging.mjs --publish
+      - name: Record release revision
+        run: printf '%s\n' "$GITHUB_SHA" > dist/release-revision.txt
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
@@ -44,3 +58,20 @@ jobs:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify public release
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          site="${SITE_URL%/}"
+          for attempt in {1..15}; do
+            if revision=$(curl --fail --location --silent --show-error --max-time 15 "$site/release-revision.txt?v=$GITHUB_SHA") && [[ "$revision" == "$GITHUB_SHA" ]]; then
+              curl --fail --location --silent --show-error --max-time 30 "$site/hi?v=$GITHUB_SHA" -o "$RUNNER_TEMP/hindi.html"
+              rg -q 'lang="hi-IN"' "$RUNNER_TEMP/hindi.html"
+              curl --fail --location --silent --show-error --max-time 30 "$site/en?v=$GITHUB_SHA" -o "$RUNNER_TEMP/english.html"
+              rg -q 'lang="en-IN"' "$RUNNER_TEMP/english.html"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The deployed revision did not become visible on the public site."
+          exit 1

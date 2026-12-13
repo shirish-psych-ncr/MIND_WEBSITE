@@ -13,7 +13,7 @@
       for (const link of document.querySelectorAll('a[href^="/"]:not([data-locale-switch])')) {
         const url = new URL(link.href);
         if (url.origin !== location.origin || !Object.hasOwn(aliases, url.pathname)) continue;
-        link.href = aliases[url.pathname].replace(/^\/en\//, `/${locale}/`) + url.search + url.hash;
+        link.href = aliases[url.pathname].replace(/^\/en(?=\/|$)/, `/${locale}`) + url.search + url.hash;
       }
     };
     update();

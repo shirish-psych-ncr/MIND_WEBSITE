@@ -42,13 +42,15 @@
 
   function setStatus(message) { if (status) status.textContent = message; }
   function updateCount() { if (count) count.textContent = String(input.value.length); }
-  function setInputOpen(open) {
+  function setInputOpen(open, moveFocus = false) {
     state.inputOpen = open;
+    if (!open && interfacePanel?.contains(document.activeElement)) trigger?.focus();
+    if (interfacePanel) interfacePanel.inert = !open;
     interfacePanel?.classList.toggle("hidden", !open);
     panel?.classList.toggle("hidden", !open);
     trigger?.classList.toggle("active", open);
     trigger?.setAttribute("aria-expanded", String(open));
-    if (open) window.setTimeout(() => input.focus(), 120);
+    if (open && moveFocus) input.focus();
   }
 
   function wrapText(text, maxWidth, font) {
@@ -154,7 +156,7 @@
     resize(); window.addEventListener("resize", resize, { passive: true });
     form.addEventListener("submit", (event) => { event.preventDefault(); releaseLeaf(); }); sendButton?.addEventListener("click", releaseLeaf); input.addEventListener("input", updateCount);
     input.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); releaseLeaf(); } });
-    trigger?.addEventListener("click", () => setInputOpen(!state.inputOpen)); document.addEventListener("visibilitychange", () => { if (document.hidden && state.animation) { window.cancelAnimationFrame(state.animation); state.animation = 0; } else if (!document.hidden && !state.animation) { state.lastFrame = performance.now(); state.animation = window.requestAnimationFrame(render); } });
+    trigger?.addEventListener("click", () => setInputOpen(!state.inputOpen, true)); document.addEventListener("visibilitychange", () => { if (document.hidden && state.animation) { window.cancelAnimationFrame(state.animation); state.animation = 0; } else if (!document.hidden && !state.animation) { state.lastFrame = performance.now(); state.animation = window.requestAnimationFrame(render); } });
     updateCount(); setInputOpen(true); state.lastFrame = performance.now(); state.animation = window.requestAnimationFrame(render);
   }
 

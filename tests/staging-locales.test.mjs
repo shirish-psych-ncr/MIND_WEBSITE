@@ -14,6 +14,19 @@ function elements(node, collected = []) {
 
 const attr = (element, name) => element.attrs.find(attribute => attribute.name === name)?.value;
 
+test('the journal advertises its RSS feed and both footers link to Google Favorites', async () => {
+  const favoriteUrl = 'https://www.google.com/preferences/favorites?q=mindgracencr.in';
+  for (const locale of ['en', 'hi']) {
+    const html = await fetch(origin + '/' + locale + '/blog').then(response => response.text());
+    const nodes = elements(parse(html));
+    assert.equal(nodes.some(node => node.tagName === 'a' && attr(node, 'href') === favoriteUrl), true);
+    assert.equal(nodes.some(node => node.tagName === 'link' && attr(node, 'type') === 'application/rss+xml' && attr(node, 'href') === '/feed.xml'), true);
+  }
+  const response = await fetch(origin + '/feed.xml');
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /<rss version="2.0">[\s\S]*<item>/);
+});
+
 function untranslatedText(node, found = []) {
   if (['script', 'style', 'svg', 'code', 'pre'].includes(node.tagName)
     || node.attrs?.some(attribute => (attribute.name === 'lang' && attribute.value.startsWith('en'))
@@ -266,6 +279,16 @@ test('the Butterfly Tapper and wide reading tables stay usable at a narrow width
       await page.locator('.comparison-scroll').first().focus();
       await page.keyboard.press('ArrowRight');
       await page.waitForFunction(() => document.querySelector('.comparison-scroll').scrollLeft > 0);
+
+      await page.goto(origin + '/' + locale + '/tools/leaf-on-stream');
+      const toggle = page.locator('#ui-trigger');
+      const toggleBounds = await toggle.boundingBox();
+      const fullscreenBounds = await page.locator('[data-tool-view="fullscreen"]').boundingBox();
+      assert.ok(toggleBounds.y >= fullscreenBounds.y + fullscreenBounds.height);
+      await toggle.tap();
+      assert.equal(await page.locator('#ui').evaluate(element => element.inert), true);
+      await toggle.tap();
+      assert.equal(await page.locator('#worryInput').evaluate(element => document.activeElement === element), true);
     }
   } finally {
     await browser.close();

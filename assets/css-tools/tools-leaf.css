@@ -4,17 +4,16 @@
 body:has(#riverCanvas) { background: #281329; color: #fff7fa; }
 body:has(#riverCanvas) .tool-link-bar { top: max(1rem, env(safe-area-inset-top)); }
 body:has(#riverCanvas) .tool-link-bar a { min-height: 44px; display: inline-flex; align-items: center; color: #fff7fa; background: rgb(34 13 28 / 82%); border-color: rgb(246 168 196 / 52%); }
-body:has(#riverCanvas) #ui-trigger { top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); color: #fff7fa; background: rgb(34 13 28 / 88%); border-color: rgb(246 168 196 / 58%); }
+body:has(#riverCanvas) #ui-trigger { top: calc(4.75rem + env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); color: #fff7fa; background: rgb(34 13 28 / 88%); border-color: rgb(246 168 196 / 58%); }
 body:has(#riverCanvas) #ui-trigger { z-index: 500; }
 body:has(#riverCanvas) #ui-trigger.active { background: #f4a8c4; color: #2b1020; }
 body:has(#riverCanvas) .input-modal { max-width: 520px; padding: clamp(1.25rem, 3vw, 2rem); border-color: rgb(246 168 196 / 62%); background: rgb(34 13 28 / 90%); color: #fff7fa; }
 body:has(#riverCanvas) .input-modal h2 { color: #fff7fa; text-wrap: balance; }
 body:has(#riverCanvas) .input-modal :is(label, .input-hint) { color: #ffe9f2 !important; }
-body:has(#riverCanvas) main .tool-viewbar { padding-inline-end: 3.75rem; }
-html:fullscreen body:has(#riverCanvas) main .tool-viewbar { inset-inline-end: 4.75rem; padding-inline-end: 0; }
 body:has(#riverCanvas) textarea { width: 100%; min-height: 90px; resize: vertical; padding: 1rem; border: 1px solid rgb(255 235 244 / 38%); border-radius: 1rem; background: #4a2340; color: #fff7fa; font: inherit; line-height: 1.5; touch-action: auto; user-select: text; }
 body:has(#riverCanvas) textarea:focus { border-color: #f4a8c4; box-shadow: 0 0 0 3px rgb(244 168 196 / 24%); }
 body:has(#riverCanvas) textarea::placeholder { color: rgb(255 235 244 / 70%); }
+body:has(#riverCanvas) textarea[data-auto-size] { max-block-size: 12rem; }
 body:has(#riverCanvas) input, body:has(#riverCanvas) button, body:has(#riverCanvas) form { touch-action: auto; user-select: text; }
 body:has(#riverCanvas) button { user-select: none; }
 .input-hint { margin: .5rem 0 .85rem; color: rgb(255 235 244 / 76%); font-size: .78rem; line-height: 1.45; }

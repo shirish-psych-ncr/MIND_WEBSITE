@@ -563,9 +563,6 @@ body:has(.process-timeline) .step-number {
 body:has(.process-timeline) .step-content h3 { margin-top: .15rem; color: var(--mg-ink-strong); }
 body:has(.process-timeline) .step-content p, body:has(.process-timeline) .step-content li { line-height: 1.7; }
 
-@supports (field-sizing: content) {
-  textarea, input { field-sizing: content; }
-}
 @supports (animation-timeline: view()) {
   main .section-padded, main .contact-card, main .process-step, main .legal-content {
     animation: mg-reveal linear both;
@@ -574,6 +571,25 @@ body:has(.process-timeline) .step-content p, body:has(.process-timeline) .step-c
   }
   @keyframes mg-reveal { from { opacity: .55; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
 }
+
+.site-reading-progress { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root block)) {
+    html:not(.a11y-motion) body:not(.tool-page) .site-header[data-shared-shell] .site-reading-progress {
+      display: block;
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--mg-link);
+      pointer-events: none;
+      transform-origin: left center;
+      animation: mg-document-progress 1ms linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
 
 @media (max-width: 760px) {
   body:has(.contact-grid) .contact-grid { grid-template-columns: 1fr; }

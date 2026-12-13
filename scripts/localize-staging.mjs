@@ -3,14 +3,14 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { parse, parseFragment, serialize } from 'parse5';
 import ts from 'typescript';
 
-const input = process.argv[2] ?? 'dist';
-const output = process.argv[3] ?? 'output/staging';
-if (resolve(output) === resolve(input) || resolve(output).startsWith(resolve(input) + sep)) {
-  throw new Error('Staging must be written outside the production build directory.');
+const publish = process.argv.includes('--publish');
+const [input = 'dist', output = publish ? input : 'output/staging'] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+if (publish ? resolve(output) !== resolve(input) : resolve(output) === resolve(input) || resolve(output).startsWith(resolve(input) + sep)) {
+  throw new Error(publish ? 'Publishing must use the production build directory.' : 'Staging must be written outside the production build directory.');
 }
 const origin = 'https://mindgracencr.in';
 const parseHtml = html => parse(html, { scriptingEnabled: false });
-const localePath = (locale, route) => '/' + locale + route;
+const localePath = (locale, route) => '/' + locale + (publish && route === '/' ? '' : route);
 const textAttributes = new Set(['alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'aria-valuetext', 'data-alt', 'data-caption']);
 const excluded = new Set(['script', 'style', 'svg', 'code', 'pre', 'math']);
 const hasWords = text => /[A-Za-z]{2}/.test(text) && !/^(?:https?:\/\/|www\.|[^\s]+@[^\s]+$)/i.test(text);
@@ -56,6 +56,9 @@ async function htmlFiles(folder, prefix = '') {
   return results;
 }
 const paths = await htmlFiles(input);
+if (publish && paths.some(path => /^(?:en|hi)(?:\.html$|\/)/.test(path))) {
+  throw new Error('Build a fresh production directory before publishing localized pages.');
+}
 const routeFor = file => '/' + file.replace(/(?:^|\/)index\.html$/, '').replace(/\.html$/, '');
 const known = new Set(paths.map(routeFor));
 const pages = await Promise.all(paths.sort().map(async file => [file, await readFile(join(input, file), 'utf8')]));
@@ -214,7 +217,7 @@ for (const [file, source] of pages) {
   const route = routeFor(file);
   for (const locale of ['en', 'hi']) {
     const tree = parseHtml(source);
-    stagingOnly(tree);
+    if (!publish) stagingOnly(tree);
     if (locale === 'hi') {
       textSlots(tree, (text, replace) => {
         const translated = dictionary.get(key(text));
@@ -242,7 +245,7 @@ for (const [file, source] of pages) {
         set(node, 'href', localLink(attr(node, 'href'), locale, route, false));
       } else if (node.tagName === 'meta' && attr(node, 'property') === 'og:url') {
         set(node, 'content', origin + localePath(locale, route));
-      } else if (node.tagName === 'meta' && attr(node, 'name') === 'robots') {
+      } else if (!publish && node.tagName === 'meta' && attr(node, 'name') === 'robots') {
         node.parentNode.childNodes = node.parentNode.childNodes.filter(child => child !== node);
       } else if (locale === 'hi' && node.tagName === 'iframe' && attr(node, 'data-booking-iframe') !== undefined) {
         const provider = new URL(attr(node, 'data-src'));
@@ -257,8 +260,8 @@ for (const [file, source] of pages) {
     });
     if (!canonical) append(head, `<link rel="canonical" href="${origin + localePath(locale, route)}">`);
     for (const language of ['en', 'hi']) append(head, `<link rel="alternate" hreflang="${language}-IN" href="${origin + localePath(language, route)}">`);
-    append(head, `<link rel="alternate" hreflang="x-default" href="${origin + localePath('en', route)}">`);
-    append(head, '<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/assets/css/staging-locales.css"><script src="/assets/js/staging-locales.js" defer></script>');
+    append(head, `<link rel="alternate" hreflang="x-default" href="${origin + (publish && route === '/' ? '/' : localePath('en', route))}">`);
+    append(head, (publish ? '' : '<meta name="robots" content="noindex, nofollow">') + '<link rel="stylesheet" href="/assets/css/staging-locales.css"><script src="/assets/js/staging-locales.js" defer></script>');
     const alternate = locale === 'en' ? 'hi' : 'en';
     let headerActions;
     if (header) walk(header, node => {
@@ -269,21 +272,36 @@ for (const [file, source] of pages) {
       const messages = Object.fromEntries(checkInStrings.map(text => [text, dictionary.get(key(text))]));
       append(head, `<script type="application/json" id="check-in-hindi-drafts">${JSON.stringify(messages).replaceAll('<', '\\u003c')}</script>`);
     }
-    await put(join(locale, file), serialize(tree));
+    const html = serialize(tree);
+    await put(publish && route === '/' ? locale + '.html' : join(locale, file), html);
+    if (publish && locale === 'en') await put(file, html);
   }
 }
-await Promise.all(['_astro', 'assets', 'vendor', 'site.webmanifest', 'favicon.ico'].map(name => cp(join(input, name), join(output, name), { recursive: true })));
+if (!publish) {
+  await Promise.all(['_astro', 'assets', 'vendor', 'site.webmanifest', 'favicon.ico', 'feed.xml'].map(name => cp(join(input, name), join(output, name), { recursive: true })));
+}
 await put('assets/css/staging-locales.css', await readFile('scripts/staging/locales.css', 'utf8'));
 await put('assets/js/staging-locales.js', await readFile('scripts/staging/locales.js', 'utf8'));
-await put('sw.js', await readFile('scripts/staging/sw.js', 'utf8'));
+if (!publish) await put('sw.js', await readFile('scripts/staging/sw.js', 'utf8'));
 for (const group of ['adult', 'child']) {
   const manifest = `blog/pages/${group}/manifest.json`;
   await put(manifest, await readFile(join(input, manifest), 'utf8'));
 }
 await put('locale-manifest.json', JSON.stringify({ aliases: stagedAliases, routes: stagedRoutes }, null, 2));
 await put('hindi-ui.json', JSON.stringify(Object.fromEntries([...runtimeStrings].map(text => [text, dictionary.get(key(text))]))));
-await put('robots.txt', 'User-agent: *\nDisallow: /\n');
-await put('_redirects', Object.entries(stagedAliases).map(([from, to]) => `${from} ${to} 301`).join('\n') + '\n');
-const sitemap = stagedRoutes.filter(route => !/\/(?:404|offline|thank-you)$/.test(route));
-await put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map(route => `<url><loc>${origin}${route}</loc></url>`).join('')}</urlset>\n`);
+if (!publish) {
+  await put('robots.txt', 'User-agent: *\nDisallow: /\n');
+  await put('_redirects', Object.entries(stagedAliases).map(([from, to]) => `${from} ${to} 301`).join('\n') + '\n');
+}
+if (publish) {
+  const sitemap = await readFile(join(input, 'sitemap.xml'), 'utf8');
+  await put('sitemap.xml', sitemap.replace(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (entry, url) =>
+    ['en', 'hi'].map(locale => entry.replace(`<loc>${url}</loc>`, `<loc>${localLink(url, locale, '/')}</loc>`)).join('\n')));
+  const feed = await readFile(join(input, 'feed.xml'), 'utf8');
+  await put('feed.xml', feed.replace(/<(link|guid)([^>]*)>(https:\/\/mindgracencr\.in\/[^<]*)<\/\1>/g,
+    (_, tag, attributes, url) => `<${tag}${attributes}>${localLink(url, 'en', '/')}<\/${tag}>`));
+} else {
+  const sitemap = stagedRoutes.filter(route => !/\/(?:404|offline|thank-you)$/.test(route));
+  await put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map(route => `<url><loc>${origin}${route}</loc></url>`).join('')}</urlset>\n`);
+}
 console.log(`Rendered ${pages.length} route pairs with ${strings.size} translated source strings.`);

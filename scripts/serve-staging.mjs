@@ -35,7 +35,8 @@ createServer(async (request, response) => {
     const file = await fileAt(path) ?? await fileAt(clean + '.html') ?? await fileAt(clean + '/index.html');
     const fallback = path.startsWith('/hi/') ? '/hi/404.html' : '/en/404.html';
     const selected = file ?? await fileAt(fallback);
-    response.writeHead(file ? 200 : 404, { ...headers, 'Content-Type': types[extname(selected ?? '')] ?? 'application/octet-stream' });
+    const contentType = file && clean === '/feed.xml' ? 'application/rss+xml; charset=utf-8' : types[extname(selected ?? '')] ?? 'application/octet-stream';
+    response.writeHead(file ? 200 : 404, { ...headers, 'Content-Type': contentType });
     response.end(request.method === 'HEAD' || !selected ? undefined : await readFile(selected));
   } catch {
     response.writeHead(400);

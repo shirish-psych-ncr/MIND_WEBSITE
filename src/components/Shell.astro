@@ -55,6 +55,7 @@ const funnelMarkup = (id: string, label: string, links: string[][]) => `<li clas
 ---
 <aside class="emergency-banner emergency-banner--static" aria-label="Emergency help"><div class="emergency-banner__content"><span>Need urgent help?</span><a href="tel:112">Call 112</a><a href="/emergency">Other emergency support</a></div></aside>
 <header class="site-header" data-shared-shell>
+  <span class="site-reading-progress" aria-hidden="true"></span>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="header-inner">
     <a class="logo-link" href="/">
@@ -88,7 +89,7 @@ const funnelMarkup = (id: string, label: string, links: string[][]) => `<li clas
   </div><section class="footer-aasha" aria-labelledby="footer-aasha-title">
     <a href="/aasha"><img src={aasha.logo} alt={aasha.shortName} width="120" height="80" loading="lazy" /></a>
     <div><h2 id="footer-aasha-title">Aasha Early Intervention Centre</h2><p>Child development care in Gamma 2, Greater Noida.</p><nav aria-label="Aasha information"><a href="/aasha">Explore Aasha care</a><a href="/aasha/book">Enquire about an appointment</a></nav></div>
-  </section><div class="footer-bottom"><p>&copy; <span id="year">2026</span> Mind Grace Neuropsychiatric Clinic. Educational information only.</p><div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></div></div>
+  </section><div class="footer-bottom"><p>&copy; <span id="year">2026</span> Mind Grace Neuropsychiatric Clinic. Educational information only.</p><div><a href="https://www.google.com/preferences/favorites?q=mindgracencr.in">Add to favorites on Google</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a></div></div>
 </footer>
 
 <style>

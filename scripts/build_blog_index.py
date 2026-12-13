@@ -4,7 +4,8 @@ Run before deploying, or use --watch while previewing with any static server.
 Only Python's standard library is required.
 """
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -202,6 +203,26 @@ def write_changed(path, content):
         path.write_text(content, encoding="utf-8")
 
 
+def write_feed(root, posts):
+    rss = ET.Element("rss", {"version": "2.0"})
+    channel = ET.SubElement(rss, "channel")
+    ET.SubElement(channel, "title").text = "Mind Grace mental health guides"
+    ET.SubElement(channel, "link").text = SITE + "/blog"
+    ET.SubElement(channel, "description").text = "Mental health, child development and psychology learning from Mind Grace."
+    ET.SubElement(channel, "language").text = "en-IN"
+    for post in posts[:20]:
+        item = ET.SubElement(channel, "item")
+        ET.SubElement(item, "title").text = post["title"]
+        ET.SubElement(item, "link").text = post["url"]
+        ET.SubElement(item, "guid", {"isPermaLink": "true"}).text = post["url"]
+        ET.SubElement(item, "description").text = post["description"]
+        if post["date"]:
+            published = datetime.fromisoformat(post["date"]).replace(tzinfo=timezone.utc)
+            ET.SubElement(item, "pubDate").text = format_datetime(published, usegmt=True)
+    ET.indent(rss)
+    write_changed(root / "feed.xml", ET.tostring(rss, encoding="unicode", xml_declaration=True) + "\n")
+
+
 def site_root():
     """Prefer the Astro build output (dist/); fall back to the repo root for
     a legacy all-static checkout where pages are committed as rendered HTML."""
@@ -224,6 +245,7 @@ def build(root=None):
     if count != 1:
         raise ValueError("Missing generated article schema slot")
     write_changed(landing, html)
+    write_feed(root, posts)
     # Keep article URLs in the sitemap exactly in step with discovery. The
     # repo-root sitemap is the source of truth; Astro copies it into dist/.
     sync_sitemap(root / "sitemap.xml", posts, root)
