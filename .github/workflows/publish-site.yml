@@ -39,6 +39,7 @@ jobs:
       - name: Prepare bilingual Pages artifact
         run: |
           node scripts/localize-staging.mjs --publish
+          node scripts/audit-published-seo.mjs
           grep -q 'lang="hi-IN"' dist/hi.html
           grep -q 'lang="en-IN"' dist/en.html
       - name: Record release revision

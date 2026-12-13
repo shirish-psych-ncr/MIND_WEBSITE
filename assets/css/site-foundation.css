@@ -2186,7 +2186,6 @@ body .site-header[data-shared-shell] .nav-funnel-menu a { white-space: normal; w
 body .site-header[data-shared-shell] :is(.mobile-nav-trigger, .mobile-book-btn) { display: none !important; }
 body .site-header[data-shared-shell] :is(.theme-toggle, .accessibility-toggle, .mobile-nav-trigger) { min-height: 44px; min-width: 44px; }
 body .site-header[data-shared-shell] .theme-toggle { white-space: nowrap; overflow: hidden; }
-html[data-theme] body .emergency-banner--static a[href="/emergency"] { display: inline-flex; align-items: center; min-height: 32px; padding: .2rem .65rem; border-radius: 999px; background: #7a1038; color: #fff !important; text-decoration: none; }
 
 body[data-chrome-normalized="true"] .site-footer[data-shared-shell] {
   position: relative; width: 100%; height: auto; text-align: left;
@@ -2220,8 +2219,14 @@ body .site-footer[data-shared-shell] .footer-contact__title { color: #fff5f8 !im
 body .emergency-banner--static { min-height: 0 !important; padding: .25rem var(--mg-page-gutter, 1rem) !important; background: #fff7f8 !important; box-shadow: none !important; }
 body .emergency-banner--static .emergency-banner__content { width: min(100%, 1220px); min-height: 32px; margin: 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: .65rem 1rem; font-size: .78rem; }
 body .emergency-banner--static .emergency-banner__content > span:first-child { margin-right: auto; color: var(--mg-muted); }
-body .emergency-banner--static .emergency-banner__content a[href="tel:112"] { padding: 0; min-height: 0; background: none !important; color: var(--mg-lava-deep) !important; font-weight: 800; text-decoration: underline; }
-body .emergency-banner--static .emergency-banner__content a[href="/emergency"] { min-height: 0; padding: 0; background: none !important; color: var(--mg-muted) !important; font-weight: 600; text-decoration: underline; }
+.emergency-banner--static .emergency-banner__content a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: underline;
+}
+.emergency-banner--static .emergency-banner__content a[href="tel:112"] { font-weight: 800; }
 body .site-header[data-shared-shell] { box-shadow: 0 1px 8px rgb(40 23 29 / 5%) !important; }
 body .site-header[data-shared-shell] .header-inner { min-height: 68px; padding-block: .5rem; }
 body .site-header[data-shared-shell] .logo-img { width: 52px; max-height: 48px; filter: none; }
@@ -2457,7 +2462,14 @@ body main .institution-identity :is(.institution-logo, .institution-mark) {
   padding: .5rem; border: 1px solid var(--mg-border-strong); border-radius: .75rem;
   background: #fff; color: #7a1038;
 }
-body main .institution-identity .institution-mark { display: grid; place-items: center; font-weight: 800; }
+body main .institution-identity .institution-mark {
+  display: grid;
+  place-items: center;
+  flex-basis: auto;
+  inline-size: max-content;
+  min-inline-size: 5rem;
+  font-weight: 800;
+}
 body main .institution-identity h1 { margin-bottom: 0; }
 body main .institution-identity .seo-kicker { margin-top: 0; }
 body main .internship-faq { padding-block: .5rem; border-bottom: 1px solid var(--mg-border-strong); }

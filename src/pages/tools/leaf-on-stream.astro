@@ -1,4 +1,5 @@
 ---
+import ToolViewBar from '../../components/ToolViewBar.astro';
 import Layout from '../../layouts/Layout.astro';
 const headExtra = String.raw`<!-- Google Tag Manager -->
 <script data-cfasync="false">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -50,8 +51,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <meta name="twitter:title" content="Leaf on Stream Meditation | Mind Grace Clinic">
     <meta name="twitter:description" content="Mindfulness visualization exercise for letting go of difficult thoughts.">
     <meta name="twitter:image" content="https://mindgracencr.in/assets/images/og-image.webp">
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Sora:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="/assets/css/min/inspiration.min.css">
   <meta name="theme-color" content="#d81b60">
 <link rel="stylesheet" href="/assets/css/min/accessibility.min.css?v=theme4">
@@ -68,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 const bodyStart = String.raw`<aside class="emergency-banner emergency-banner--static" role="note" aria-labelledby="emergency-notice-title"><div class="emergency-banner__content"><span id="emergency-notice-title">Not an emergency service.</span><span>Immediate danger? Call <a href="tel:112">112</a>.</span><a href="/emergency">Emergency resources</a></div></aside>`;
 ---
 
-<Layout headExtra={headExtra} bodyStart={bodyStart} bodyAttrs=`data-design-system="rose-serenity"`>
+<Layout headExtra={headExtra} bodyStart={bodyStart} bodyClass="tool-page" bodyAttrs=`data-design-system="rose-serenity"`>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5RBGN42B"
 title="Google Tag Manager container" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -78,6 +77,8 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
 
 
   <main id="main-content" tabindex="-1" class="page-content" data-tool-stage="leaf">
+  <ToolViewBar />
+    <button type="button" id="ui-trigger" aria-label="Toggle release panel" aria-expanded="true"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/resources">Therapeutic Tools</a></li><li aria-current="page">Leaf on Stream</li></ol></nav>
 
     <section class="hero-section">
@@ -92,8 +93,6 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
         <a href="/">Home</a>
         <a href="/resources">Resources</a>
     </div>
-
-    <button type="button" id="ui-trigger" aria-label="Toggle release panel" aria-expanded="true"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
 
     <div id="ui" class="interface">
         <div id="inputModal" class="input-modal">

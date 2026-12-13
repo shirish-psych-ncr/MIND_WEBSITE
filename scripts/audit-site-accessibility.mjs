@@ -12,10 +12,15 @@ const out = path.resolve('output/accessibility-audit', option('out', 'latest'));
 const widths = option('widths', '390,1440').split(',').map(Number);
 const themes = option('themes', 'light,dark').split(',');
 const scenario = option('scenario', 'default');
-const root = path.resolve('dist');
-const manifest = JSON.parse(await readFile(path.join(root, 'route-manifest.json'), 'utf8'));
+const root = path.resolve(option('root', 'dist'));
+const localized = args.includes('--localized');
+const manifest = JSON.parse(await readFile(path.join(root, localized ? 'locale-manifest.json' : 'route-manifest.json'), 'utf8'));
+const tasteSource = args.includes('--taste') ? await readFile(
+  '.agents/skills/design-taste-frontend/assets/layout/layout-check.js', 'utf8'
+) : '';
 const selected = args.filter(a => !a.startsWith('--')).map(a => a.startsWith('/') ? a : '/' + a);
-const routes = selected.length ? selected : [...new Set([...manifest.routes, '/offline.html'])];
+const extras = localized ? ['/', '/offline.html'] : ['/offline.html'];
+const routes = selected.length ? selected : [...new Set([...manifest.routes, ...extras])];
 await mkdir(out, { recursive: true });
 const server = createServer(async (req, res) => {
   let name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -35,12 +40,15 @@ const jobs = routes.flatMap(route => widths.flatMap(width => themes.map(theme =>
 const results = [];
 let next = 0;
 function measureLayout() {
+  const viewportWidth = document.documentElement.clientWidth;
   const selector = el => {
     if (el.id) return '#' + CSS.escape(el.id);
     const classes = [...el.classList].filter(c => !/astro-|is-visible|fade/.test(c)).slice(0, 3);
     return el.tagName.toLowerCase() + classes.map(c => '.' + CSS.escape(c)).join('');
   };
   const visible = el => {
+    const disclosure = el.closest('details:not([open])');
+    if (disclosure && disclosure !== el && !disclosure.querySelector(':scope > summary')?.contains(el)) return false;
     const c = getComputedStyle(el), r = el.getBoundingClientRect();
     return r.width > 2 && r.height > 2 && c.visibility !== 'hidden' && c.display !== 'none' && c.opacity !== '0' && !el.closest('[hidden], .visually-hidden, .sr-only, [inert]');
   };
@@ -79,14 +87,15 @@ function measureLayout() {
   const overflow = [...document.querySelectorAll('main *')].filter(el => {
     if (!visible(el) || el.closest('[role="region"],.table-scroll,.table-responsive,.table-wrapper,.stage-viewport,canvas,svg')) return false;
     const r = el.getBoundingClientRect();
-    return r.left < -2 || r.right > innerWidth + 2;
+    return r.left < -2 || r.right > viewportWidth + 2;
   }).slice(0, 20).map(el => ({ selector: selector(el), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0,80) }));
-  return { issues, overflow, documentOverflow: document.documentElement.scrollWidth > innerWidth + 2 };
+  return { issues, overflow, documentOverflow: document.documentElement.scrollWidth > viewportWidth + 2 };
 }
 async function worker() {
   while (next < jobs.length) {
     const job = jobs[next++];
-    const context = await browser.newContext({ viewport: { width: job.width, height: 900 }, colorScheme: job.theme, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const mobile = job.width < 768;
+    const context = await browser.newContext({ viewport: { width: job.width, height: 900 }, isMobile: mobile, hasTouch: mobile, colorScheme: job.theme, reducedMotion: 'reduce', serviceWorkers: 'block' });
     await context.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
     const page = await context.newPage();
     try {
@@ -117,7 +126,8 @@ async function worker() {
         return { axeVersion:axe.version, violations:r.violations.map(compact), incomplete:r.incomplete.filter(v=>v.id==='color-contrast').map(compact), criticalContrast:criticalContrast.map(n=>({target:n.target,html:n.html,summary:n.failureSummary})), passes:r.passes.length };
       });
       const layout = await page.evaluate(measureLayout);
-      results.push({ ...job, ...audit, layout });
+      const taste = tasteSource ? await page.evaluate(tasteSource + '\nwindow.lyCheck().findings') : undefined;
+      results.push({ ...job, ...audit, layout, taste });
     } catch (error) { results.push({ ...job, error: String(error) }); }
     finally { await context.close(); }
     if (results.length % 20 === 0 || results.length === jobs.length) {

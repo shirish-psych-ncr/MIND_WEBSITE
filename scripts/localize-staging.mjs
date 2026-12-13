@@ -245,6 +245,8 @@ for (const [file, source] of pages) {
         set(node, 'href', localLink(attr(node, 'href'), locale, route, false));
       } else if (node.tagName === 'meta' && attr(node, 'property') === 'og:url') {
         set(node, 'content', origin + localePath(locale, route));
+      } else if (node.tagName === 'meta' && /^og:locale(?::alternate)?$/.test(attr(node, 'property') ?? '')) {
+        node.parentNode.childNodes = node.parentNode.childNodes.filter(child => child !== node);
       } else if (!publish && node.tagName === 'meta' && attr(node, 'name') === 'robots') {
         node.parentNode.childNodes = node.parentNode.childNodes.filter(child => child !== node);
       } else if (locale === 'hi' && node.tagName === 'iframe' && attr(node, 'data-booking-iframe') !== undefined) {
@@ -259,10 +261,11 @@ for (const [file, source] of pages) {
       }
     });
     if (!canonical) append(head, `<link rel="canonical" href="${origin + localePath(locale, route)}">`);
+    const alternate = locale === 'en' ? 'hi' : 'en';
+    append(head, `<meta property="og:locale" content="${locale}_IN"><meta property="og:locale:alternate" content="${alternate}_IN">`);
     for (const language of ['en', 'hi']) append(head, `<link rel="alternate" hreflang="${language}-IN" href="${origin + localePath(language, route)}">`);
     append(head, `<link rel="alternate" hreflang="x-default" href="${origin + (publish && route === '/' ? '/' : localePath('en', route))}">`);
     append(head, (publish ? '' : '<meta name="robots" content="noindex, nofollow">') + '<link rel="stylesheet" href="/assets/css/staging-locales.css"><script src="/assets/js/staging-locales.js" defer></script>');
-    const alternate = locale === 'en' ? 'hi' : 'en';
     let headerActions;
     if (header) walk(header, node => {
       if (attr(node, 'class')?.split(/\s+/).includes('header-actions')) headerActions = node;

@@ -11,6 +11,9 @@ async function walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     if (ignored.has(entry.name)) continue;
     const path = join(dir, entry.name);
+    const name = relative(root, path).replaceAll('\\', '/');
+    // Installed skill references follow the upstream documentation format.
+    if (['.agents/skills', '.cursor/skills', '.github/skills'].includes(name)) continue;
     if (entry.isDirectory()) await walk(path);
     else if (entry.name.toLowerCase().endsWith('.md')) files.push(path);
   }

@@ -32,16 +32,24 @@ const articleModifiedDate = headExtra.match(/<meta\s+property="article:modified_
 // Fill missing sharing metadata without replacing each page's own search intent.
 const aashaPage = /\/(?:aasha(?:\/|$)|child-development$|child-student-mental-health$|learning-disability-assessment$|sleep-and-autism-guide-indian-parents$|blog\/(?:children$|pages\/child\/))/.test(new URL(canonical).pathname);
 const metaValue = (value: string) => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-const socialImage = aashaPage ? 'https://mindgracencr.in/assets/images/Aasha_early_intervention_logo.webp' : 'https://mindgracencr.in/assets/images/mind-grace-entry-n-reception.webp';
+const imageMeta = /(<meta\s+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["']\s+content=["'])(\/[^"']+)(["'])/gi;
+const normalizedHead = headExtra.replace(imageMeta, (_, prefix, path, suffix) => prefix + new URL(path, canonical).href + suffix);
+const hasViewport = /<meta\b[^>]*\bname=["']viewport["']/i.test(normalizedHead);
+const customImage = normalizedHead.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i)?.[1];
+const customImageAlt = normalizedHead.match(/<meta\s+property=["']og:image:alt["']\s+content=["']([^"']+)["']/i)?.[1];
+const brandImage = aashaPage ? 'https://mindgracencr.in/assets/images/Aasha_early_intervention_logo.webp' : 'https://mindgracencr.in/assets/images/mind-grace-entry-n-reception.webp';
+const brandImageAlt = aashaPage ? 'Aasha Early Intervention Centre' : 'Mind Grace Neuropsychiatric Clinic';
+const socialImage = customImage || brandImage;
+const socialImageAlt = customImage ? customImageAlt : brandImageAlt;
 const metaDefaults = [
   ['property', 'og:title', title], ['property', 'og:description', description],
   ['property', 'og:url', canonical], ['property', 'og:type', 'website'],
   ['property', 'og:site_name', aashaPage ? 'Aasha Early Intervention Centre' : 'Mind Grace Neuropsychiatric Clinic'],
-  ['property', 'og:image', socialImage], ['property', 'og:image:alt', aashaPage ? 'Aasha Early Intervention Centre' : 'Mind Grace Neuropsychiatric Clinic'],
+  ['property', 'og:image', socialImage], ['property', 'og:image:alt', socialImageAlt ?? ''],
   ['name', 'twitter:card', 'summary_large_image'], ['name', 'twitter:title', title],
   ['name', 'twitter:description', description], ['name', 'twitter:image', socialImage],
 ];
-const socialMeta = metaDefaults.filter(([attribute, key]) => !headExtra.includes(`${attribute}="${key}"`) && !headExtra.includes(`${attribute}='${key}'`)).map(([attribute, key, value]) => `<meta ${attribute}="${key}" content="${metaValue(value)}">`).join('');
+const socialMeta = metaDefaults.filter(([attribute, key, value]) => value && !normalizedHead.includes(`${attribute}="${key}"`) && !normalizedHead.includes(`${attribute}='${key}'`)).map(([attribute, key, value]) => `<meta ${attribute}="${key}" content="${metaValue(value)}">`).join('');
 const extraAttrs: Record<string, string> = {};
 for (const m of bodyAttrs.matchAll(/([\w-]+)="([^"]*)"/g)) extraAttrs[m[1]] = m[2];
 // The shared shell owns the banner; discard the duplicate from legacy payloads.
@@ -103,7 +111,8 @@ startMarkup = startMarkup
 <html lang="en-IN" dir="ltr" data-design-system="rose-editorial" data-brand={/^\/aasha(?:\/|$)/.test(canonicalPath) ? 'aasha' : undefined}>
 <head>
 <meta charset="UTF-8">
-{headExtra && <Fragment set:html={rawMarkup(headExtra)} />}
+{!hasViewport && <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">}
+{normalizedHead && <Fragment set:html={rawMarkup(normalizedHead)} />}
 <Fragment set:html={socialMeta} />
 <Head />
 <StructuredData canonical={canonical} title={title} description={description} isArticle={isArticlePage} articleDate={articleDate} articleModifiedDate={articleModifiedDate} />

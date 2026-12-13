@@ -4,9 +4,18 @@
 body:has(#riverCanvas) { background: #281329; color: #fff7fa; }
 body:has(#riverCanvas) .tool-link-bar { top: max(1rem, env(safe-area-inset-top)); }
 body:has(#riverCanvas) .tool-link-bar a { min-height: 44px; display: inline-flex; align-items: center; color: #fff7fa; background: rgb(34 13 28 / 82%); border-color: rgb(246 168 196 / 52%); }
-body:has(#riverCanvas) #ui-trigger { top: calc(4.75rem + env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); color: #fff7fa; background: rgb(34 13 28 / 88%); border-color: rgb(246 168 196 / 58%); }
-body:has(#riverCanvas) #ui-trigger { z-index: 500; }
-body:has(#riverCanvas) #ui-trigger.active { background: #f4a8c4; color: #2b1020; }
+body:has(#riverCanvas) #ui-trigger {
+  position: relative;
+  inset: auto;
+  z-index: 500;
+  margin-block: .75rem;
+  margin-inline: auto max(1rem, env(safe-area-inset-right));
+  color: #fff7fa;
+  background: rgb(34 13 28 / 88%);
+  border-color: rgb(246 168 196 / 58%);
+}
+body:has(#riverCanvas) #ui-trigger.active { background: #f4a8c4; color: #2b1020; transform: none; }
+html:fullscreen body:has(#riverCanvas) #ui-trigger { position: absolute; top: 4.75rem; right: 1rem; }
 body:has(#riverCanvas) .input-modal { max-width: 520px; padding: clamp(1.25rem, 3vw, 2rem); border-color: rgb(246 168 196 / 62%); background: rgb(34 13 28 / 90%); color: #fff7fa; }
 body:has(#riverCanvas) .input-modal h2 { color: #fff7fa; text-wrap: balance; }
 body:has(#riverCanvas) .input-modal :is(label, .input-hint) { color: #ffe9f2 !important; }
