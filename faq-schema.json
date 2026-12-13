@@ -89,6 +89,54 @@
         "@type": "Answer",
         "text": "Mind Grace accepts cash at the clinic, UPI payments via QR code or UPI ID with instant confirmation and digital receipt, and NEFT/IMPS bank transfers (transaction ID required for confirmation). Itemized invoices are provided for insurance reimbursement or tax documentation."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "Who is the best psychiatrist in Greater Noida or Noida?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Search labels such as “best” cannot confirm whether a clinician fits your needs. Dr. Anita Sharma is a Consultant Psychiatrist at Mind Grace Neuropsychiatric Clinic, J123 Gamma II, Greater Noida, near Noida and the Delhi NCR. Compare her profile, published fees, visit duration and follow-up process before deciding."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Psychiatrist vs psychologist: who should I see for depression?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A psychiatrist is a medical doctor who can diagnose mental-health conditions and prescribe medication; a clinical psychologist provides assessment and talking therapy. For depression, either route can be appropriate depending on severity, preference and medical factors, and some people use both. The clinic's psychiatrist-vs-psychologist guide explains how to choose, and reception can help you pick a starting point."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Mind Grace provide emergency or 24/7 psychiatric services?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Mind Grace is a scheduled outpatient clinic and is not an emergency service. If there is immediate danger, call 112 or go to the nearest emergency department. For free mental-health support any time of day, call Tele-MANAS at 14416. Routine appointment requests are answered by the clinic within 24–48 hours."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I find a child psychiatrist or child psychologist near Greater Noida?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "All child and adolescent care on this site runs through Aasha Child Development & Early Intervention Centre at the same Gamma II, Greater Noida address. Aasha offers child psychiatric consultation, developmental and psychological assessment, speech and language therapy, occupational therapy, ABA-based behavioural support and special education, with its own booking route."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is high-functioning depression?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "High-functioning depression is an informal term for continuing low mood, emptiness or fatigue in someone who still manages work, study and daily responsibilities. Because outward functioning can look normal, the distress often goes unnoticed for longer. If low mood, sleep or appetite changes, or loss of interest persist for weeks, a careful clinical assessment can clarify what is happening and what support may help."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I request a female psychiatrist near me?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Dr. Anita Sharma is a female consultant psychiatrist at Mind Grace in Greater Noida, and the clinical team includes women psychologists and therapists. If seeing a female clinician matters to you, mention it when requesting an appointment so the team can confirm availability."
+      }
     }
   ]
 }

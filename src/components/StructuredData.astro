@@ -64,11 +64,16 @@ if (isPhysicianPage) {
   });
 }
 
+// Service nodes give every clinical pathway page a machine-readable offering
+// with an explicit coverage area — the entity signal local pack and AI answer
+// engines use when matching "psychiatrist / therapist near me" style queries.
 const servicePages: Record<string, { name: string; provider: string }> = {
   [`${SITE_URL}/psychiatrist-greater-noida`]: { name: 'Psychiatry consultation in Greater Noida', provider: PERSON_ID },
   [`${SITE_URL}/psychiatry`]: { name: 'Psychiatry consultation and follow-up', provider: PERSON_ID },
   [`${SITE_URL}/therapy`]: { name: 'Clinical psychology and therapy', provider: CLINIC_ID },
   [`${SITE_URL}/aasha`]: { name: 'Child development and early intervention', provider: aashaId },
+  [`${SITE_URL}/psychologist-greater-noida`]: { name: 'Clinical psychology consultation in Greater Noida', provider: CLINIC_ID },
+  [`${SITE_URL}/therapist-greater-noida`]: { name: 'Counselling and psychotherapy in Greater Noida', provider: CLINIC_ID },
 };
 if (servicePages[pageUrl]) {
   const service = servicePages[pageUrl];
@@ -77,9 +82,49 @@ if (servicePages[pageUrl]) {
     '@id': `${pageUrl}#service`,
     name: service.name,
     url: pageUrl,
+    description,
     provider: { '@id': service.provider },
-    areaServed: { '@type': 'City', name: 'Greater Noida' },
+    areaServed: [
+      { '@type': 'City', name: 'Greater Noida' },
+      { '@type': 'City', name: 'Noida' },
+      { '@type': 'AdministrativeArea', name: 'Delhi NCR' },
+    ],
+    availableService: { '@type': 'MedicalTherapy', name: 'Neuropsychiatric care' },
     mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+  });
+}
+
+// Condition and location pages declare themselves as MedicalWebPage nodes so
+// answer engines can attribute the guidance to the clinic and its service area.
+const medicalTopicPages: Record<string, string[]> = {
+  [`${SITE_URL}/depression-anxiety`]: ['Depression', 'Anxiety'],
+  [`${SITE_URL}/ocd-panic-ptsd`]: ['Obsessive-compulsive disorder', 'Panic disorder', 'Post-traumatic stress disorder'],
+  [`${SITE_URL}/bipolar-mood-disorders`]: ['Bipolar disorder'],
+  [`${SITE_URL}/psychosis-schizophrenia`]: ['Psychosis', 'Schizophrenia'],
+  [`${SITE_URL}/schizophrenia-bipolar-care`]: ['Schizophrenia', 'Bipolar disorder'],
+  [`${SITE_URL}/addiction-substance-use`]: ['Substance use disorder'],
+  [`${SITE_URL}/sleep-eating-disorders`]: ['Sleep disorder', 'Eating disorder'],
+  [`${SITE_URL}/trauma-grief-support`]: ['Psychological trauma', 'Grief'],
+  [`${SITE_URL}/adhd-autism-assessment`]: ['Attention deficit hyperactivity disorder', 'Autism spectrum disorder'],
+  [`${SITE_URL}/high-functioning-depression-guide`]: ['High-functioning depression'],
+  [`${SITE_URL}/perceived-burdensomeness`]: ['Perceived burdensomeness'],
+  [`${SITE_URL}/depression-in-older-adults`]: ['Late-life depression'],
+  [`${SITE_URL}/child-student-mental-health`]: ['Child mental health'],
+  [`${SITE_URL}/learning-disability-assessment`]: ['Learning disability'],
+  [`${SITE_URL}/location`]: ['Mental health care in Greater Noida'],
+};
+if (medicalTopicPages[pageUrl]) {
+  graph.push({
+    '@type': 'MedicalWebPage',
+    '@id': `${pageUrl}#medical-webpage`,
+    url: pageUrl,
+    name: title,
+    description,
+    inLanguage: 'en-IN',
+    about: medicalTopicPages[pageUrl].map((name) => ({ '@type': 'MedicalCondition', name })),
+    audience: { '@type': 'MedicalAudience', audienceType: ['Adults', 'Adolescents', 'Families'] },
+    publisher: { '@id': isAashaPage ? aashaId : CLINIC_ID },
+    isPartOf: { '@id': WEBSITE_ID },
   });
 }
 
@@ -121,6 +166,9 @@ if (isArticle && !isPhysicianPage) {
     dateModified: articleModifiedDate ?? published,
     inLanguage: 'en-IN',
     isPartOf: { '@id': `${pageUrl}#webpage` },
+    // Speakable marks the direct-answer block as the passage voice assistants
+    // and AI answer engines should quote for question-style queries.
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.seo-answer', 'h1'] },
   });
 }
 
@@ -130,6 +178,7 @@ if (isPhysicianPage || pageUrl === `${SITE_URL}/doctors`) {
       '@type': 'Person',
       '@id': PERSON_ID,
       name: 'Dr Anita Sharma',
+      alternateName: ['Dr. Anita Sharma', 'Anita Sharma'],
       jobTitle: 'Consultant Psychiatrist',
       url: `${SITE_URL}/dr-anita-sharma`,
       image: `${SITE_URL}/assets/images/dr-anita-sharma-personal-photo.webp`,
@@ -140,12 +189,25 @@ if (isPhysicianPage || pageUrl === `${SITE_URL}/doctors`) {
       '@type': 'Physician',
       '@id': PHYSICIAN_ID,
       name: 'Dr Anita Sharma',
+      alternateName: ['Dr. Anita Sharma', 'Anita Sharma'],
       url: `${SITE_URL}/dr-anita-sharma`,
       image: `${SITE_URL}/assets/images/dr-anita-sharma-personal-photo.webp`,
       telephone: '+91-9667863295',
       priceRange: '₹₹',
       address: clinicAddress,
       medicalSpecialty: 'Psychiatric',
+      availableService: [
+        { '@type': 'MedicalTherapy', name: 'Psychiatric consultation' },
+        { '@type': 'MedicalTherapy', name: 'Medication management' },
+        { '@type': 'MedicalProcedure', name: 'Neuropsychiatric assessment' },
+      ],
+      knowsAbout: [
+        'Depression', 'Anxiety disorders', 'Bipolar disorder', 'Schizophrenia',
+        'Obsessive-compulsive disorder', 'ADHD assessment', 'Autism spectrum disorder',
+        'Trauma and grief support', 'Addiction and substance use', 'Sleep disorders',
+        'Telepsychiatry',
+      ],
+      areaServed: ['Greater Noida', 'Noida', 'Delhi NCR'],
       knowsLanguage: ['English', 'Hindi'],
       parentOrganization: { '@id': CLINIC_ID },
     },

@@ -100,3 +100,7 @@ Mind Grace provides adult neuropsychiatric care and academic training. All child
 - [services](https://mindgracencr.in/services)
 - [fees](https://mindgracencr.in/fees)
 - [doctors](https://mindgracencr.in/doctors)
+
+## Language and query coverage
+
+This content answers English, Hindi and Hinglish searches. Equivalent names used by patients: psychiatrist = मनोचिकित्सक (manochikitsak), psychologist = मनोविज्ञान / साइकोलॉजिस्ट, mind doctor = मानसिक डॉक्टर. Dr. Anita Sharma (ड्र. अनिता शर्मा) is the Consultant Psychiatrist; the clinic serves Greater Noida, Noida, Gautam Buddha Nagar and Delhi NCR.
