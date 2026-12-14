@@ -86,7 +86,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     <!-- Critical Fonts (Preload) -->
     <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Sora:wght@400;500;600;700&amp;display=swap">
     </noscript>
 
     <!-- Stylesheets -->
@@ -99,7 +99,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <link rel="stylesheet" href="/assets/css/min/crisis-banner.min.css">
   <link rel="stylesheet" href="/assets/css/min/seo-pages.min.css">
     <!-- Leaflet Map CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 
     <!-- Critical Inline CSS for Navigation & Above-the-fold (matches base.css) -->
     <style>
@@ -142,18 +141,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mindgracencr.in/"}, {"@type": "ListItem", "position": 2, "name": "Location", "item": "https://mindgracencr.in/location"}]}</script>
 
     <!-- Preload Critical Assets -->
-    <link rel="preload" as="image" href="/assets/images/location-street-view-near.webp" fetchpriority="high">
 
     <!-- JavaScript - Optimized Loading Strategy -->
     <!-- Core UI libraries (deferred) -->
 <script src="/assets/js/min/icon-init.min.js" defer></script>
     <!-- Main application logic (module type for modern browsers) -->
     <script type="module" src="/assets/js/min/main.min.js" defer></script>
-    <!-- Leaflet Map JS (deferred) -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin defer></script>
+    <!-- Load the map provider when requested -->
     <script src="/assets/js/min/tools-map.min.js" defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Sora:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="/assets/css/min/inspiration.min.css">
   <meta name="theme-color" content="#d81b60">
 <link rel="stylesheet" href="/assets/css/min/accessibility.min.css?v=theme4">
@@ -194,7 +189,7 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
                 <p class="hero-subtitle">We are at J123, Gamma II, Greater Noida — easy to reach from Alpha-1 and Delta-1 Metro, Pari Chowk, Knowledge Park, and the nearby school and university routes. Parking and accessibility details below.</p>
                 <div class="flex gap-4 flex-wrap mt-6">
                     <a href="https://maps.app.goo.gl/NorMGtR8Uqu5eM8G9" class="btn btn-primary" target="_blank" rel="noopener noreferrer" aria-label="Open directions in Google Maps (opens in a new window)">Open Directions</a>
-                    <button class="btn btn-outline" type="button" data-copy-text="J123, Gamma II, Greater Noida, 201310" aria-label="Copy clinic address to clipboard">Copy Address</button>
+                    <button class="btn btn-outline" type="button" data-copy-text="J123, Gamma II, Greater Noida, 201310">Copy Address</button>
                 </div>
             </div>
         </section>
@@ -210,15 +205,23 @@ title="Google Tag Manager container" height="0" width="0" style="display:none;vi
                             <div class="card-body p-0">
                                 <div id="leaflet-map" class="map-frame w-full" style="height: clamp(240px, 50vw, 420px);" aria-label="Interactive map showing clinic location" hidden></div>
                                 <div id="clinic-map-fallback" class="clinic-map-fallback">
+                                  <button type="button" id="clinic-map-load" class="btn btn-outline" aria-controls="leaflet-map" aria-expanded="false" hidden><span>Show interactive map</span><span>Hide interactive map</span></button>
                                   <a href="https://maps.app.goo.gl/NorMGtR8Uqu5eM8G9" class="btn btn-outline" target="_blank" rel="noopener noreferrer">Open Directions</a>
+                                  <p id="clinic-map-status" role="status"><span hidden>Map unavailable. Use Open Directions.</span></p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Street View Gallery -->
                         <div class="location-approach-photos">
-                            <img loading="eager" fetchpriority="high" decoding="async" src="/assets/images/location-street-view-near.webp" alt="Street view close to the clinic entrance in Greater Noida" class="rounded-lg shadow-md w-full h-48 object-cover" width="600" height="192">
-                            <img loading="lazy" decoding="async" src="/assets/images/location-street-view-distance.webp" alt="Street view from a short distance showing the route toward the clinic" class="rounded-lg shadow-md w-full h-48 object-cover" width="600" height="192">
+                            <picture>
+                              <source media="(max-width: 600px)" srcset="/assets/images/location-street-view-near-480.webp">
+                              <img loading="lazy" decoding="async" src="/assets/images/location-street-view-near.webp" alt="Street view close to the clinic entrance in Greater Noida" class="rounded-lg shadow-md w-full h-48 object-cover" width="600" height="192">
+                            </picture>
+                            <picture>
+                              <source media="(max-width: 600px)" srcset="/assets/images/location-street-view-distance-480.webp">
+                              <img loading="lazy" decoding="async" src="/assets/images/location-street-view-distance.webp" alt="Street view from a short distance showing the route toward the clinic" class="rounded-lg shadow-md w-full h-48 object-cover" width="600" height="192">
+                            </picture>
                         </div>
                     </div>
 

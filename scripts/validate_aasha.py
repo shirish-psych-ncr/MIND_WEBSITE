@@ -71,7 +71,8 @@ for file in DIST.rglob("*.html"):
     require(page.meta.get("og:url") == [canonical], "Open Graph URL differs from canonical")
     is_aasha_route = canonical == data["url"] or canonical.startswith(data["url"] + "/")
     if is_aasha_route:
-        require(any(i.get("src") == data["logo"] and i.get("alt") for i in page.images), "missing accessible Aasha logo")
+        logo_sources = {data["logo"], data["smallLogo"]}
+        require(any(i.get("src") in logo_sources and i.get("alt") for i in page.images), "missing accessible Aasha logo")
     graph = [item for schema in page.schemas for item in nodes(schema)]
     centres = [item for item in graph if item.get("@id") == data["id"]]
     require(len(centres) == 1, "expected one stable Aasha centre identity")

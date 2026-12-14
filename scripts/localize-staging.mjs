@@ -10,7 +10,10 @@ if (publish ? resolve(output) !== resolve(input) : resolve(output) === resolve(i
 }
 const origin = 'https://mindgracencr.in';
 const parseHtml = html => parse(html, { scriptingEnabled: false });
-const localePath = (locale, route) => '/' + locale + (publish && route === '/' ? '' : route);
+const localePath = (locale, route) => {
+  if (publish && locale === 'en') return route;
+  return '/' + locale + (publish && route === '/' ? '' : route);
+};
 const textAttributes = new Set(['alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'aria-valuetext', 'data-alt', 'data-caption']);
 const excluded = new Set(['script', 'style', 'svg', 'code', 'pre', 'math']);
 const hasWords = text => /[A-Za-z]{2}/.test(text) && !/^(?:https?:\/\/|www\.|[^\s]+@[^\s]+$)/i.test(text);
@@ -64,10 +67,12 @@ const known = new Set(paths.map(routeFor));
 const pages = await Promise.all(paths.sort().map(async file => [file, await readFile(join(input, file), 'utf8')]));
 const sourceManifest = JSON.parse(await readFile(join(input, 'route-manifest.json'), 'utf8'));
 const stagedRoutes = [...known].flatMap(route => ['en', 'hi'].map(locale => localePath(locale, route)));
-const stagedAliases = Object.fromEntries([...known].map(route => [route, localePath('en', route)]));
+const aliasTarget = route => '/en' + (publish && route === '/' ? '' : route);
+const stagedAliases = Object.fromEntries([...known].map(route => [route, aliasTarget(route)]));
 for (const [from, to] of Object.entries(sourceManifest.aliases)) {
-  if (known.has(to)) stagedAliases[from] = localePath('en', to);
+  if (known.has(to)) stagedAliases[from] = aliasTarget(to);
 }
+if (publish) for (const route of known) stagedAliases[aliasTarget(route)] = aliasTarget(route);
 const strings = new Set();
 for (const [, source] of pages) textSlots(parseHtml(source), text => strings.add(key(text)));
 
@@ -264,7 +269,7 @@ for (const [file, source] of pages) {
     const alternate = locale === 'en' ? 'hi' : 'en';
     append(head, `<meta property="og:locale" content="${locale}_IN"><meta property="og:locale:alternate" content="${alternate}_IN">`);
     for (const language of ['en', 'hi']) append(head, `<link rel="alternate" hreflang="${language}-IN" href="${origin + localePath(language, route)}">`);
-    append(head, `<link rel="alternate" hreflang="x-default" href="${origin + (publish && route === '/' ? '/' : localePath('en', route))}">`);
+    append(head, `<link rel="alternate" hreflang="x-default" href="${origin + localePath('en', route)}">`);
     append(head, (publish ? '' : '<meta name="robots" content="noindex, nofollow">') + '<link rel="stylesheet" href="/assets/css/staging-locales.css"><script src="/assets/js/staging-locales.js" defer></script>');
     let headerActions;
     if (header) walk(header, node => {
@@ -290,7 +295,7 @@ for (const group of ['adult', 'child']) {
   const manifest = `blog/pages/${group}/manifest.json`;
   await put(manifest, await readFile(join(input, manifest), 'utf8'));
 }
-await put('locale-manifest.json', JSON.stringify({ aliases: stagedAliases, routes: stagedRoutes }, null, 2));
+await put('locale-manifest.json', JSON.stringify({ aliases: stagedAliases, routes: stagedRoutes, englishPrefix: publish ? '' : '/en' }, null, 2));
 await put('hindi-ui.json', JSON.stringify(Object.fromEntries([...runtimeStrings].map(text => [text, dictionary.get(key(text))]))));
 if (!publish) {
   await put('robots.txt', 'User-agent: *\nDisallow: /\n');

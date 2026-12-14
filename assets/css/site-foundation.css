@@ -2689,7 +2689,12 @@ html.a11y-contrast body main .team-intro-banner { background: #111 !important; }
 body main .team-intro-banner :is(h1, p, strong, a) { color: #fff !important; }
 body main .team-intro-banner .seo-answer { background: #5d0c2b !important; color: #fff !important; border: 1px solid #ffd3df; }
 body .mobile-sticky-cta[hidden], body #leaflet-map[hidden] { display: none !important; }
-body main .clinic-map-fallback { padding: 1rem; }
+body main .clinic-map-fallback { display: flex; flex-wrap: wrap; gap: .65rem; padding: 1rem; }
+#clinic-map-load[hidden],
+#clinic-map-load[aria-expanded="false"] span:last-child,
+#clinic-map-load[aria-expanded="true"] span:first-child { display: none !important; }
+#clinic-map-status { flex-basis: 100%; margin: 0; }
+#clinic-map-status:not(:has(span:not([hidden]))) { position: absolute; }
 body main .location-map-layout,
 body main .location-approach-photos { display: grid; gap: 1.25rem; }
 body main .location-route-grid {

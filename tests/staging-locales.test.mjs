@@ -248,8 +248,18 @@ test('mobile page hierarchy keeps booking, clinician photos and directions usabl
     await page.waitForFunction(() => document.querySelector('img[src$="dr-sana-firdous-personal-photo.webp"]').naturalWidth > 0);
     assert.ok((await photo.boundingBox()).width > 200);
 
+    const leafletRequests = [];
+    page.on('request', request => {
+      if (request.url().includes('/leaflet@')) leafletRequests.push(request.url());
+    });
     await page.goto(origin + '/en/location');
+    assert.equal(leafletRequests.length, 0);
     assert.equal(await page.locator('#leaflet-map').isVisible(), false);
+    assert.equal(await page.locator('#clinic-map-fallback a').isVisible(), true);
+    await page.locator('#clinic-map-load').press('Enter');
+    await page.locator('#clinic-map-status span').waitFor({ state: 'visible' });
+    assert.ok(leafletRequests.length > 0);
+    assert.equal(await page.locator('#clinic-map-load').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#clinic-map-fallback a').isVisible(), true);
     assert.ok((await page.locator('.location-approach-photos img').first().boundingBox()).height <= 225);
   } finally {

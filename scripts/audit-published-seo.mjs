@@ -22,11 +22,11 @@ assert(urls.length > 0 && urls.length === published.size, 'sitemap.xml', 'expect
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), 'robots.txt', 'missing sitemap declaration');
 for (const url of published) {
   const { origin: hostname, pathname } = new URL(url);
-  const match = pathname.match(/^\/(en|hi)(\/.*)?$/);
-  assert(hostname === origin && match, url, 'expected a production locale URL');
-  if (!match) continue;
-  const [, language, route = ''] = match;
-  const html = await readFile(join(root, pathname.slice(1) + '.html'), 'utf8');
+  assert(hostname === origin && !/^\/en(?:\/|$)/.test(pathname), url, 'expected a canonical production URL');
+  const hindi = /^\/hi(?:\/|$)/.test(pathname);
+  const language = hindi ? 'hi' : 'en';
+  const route = hindi ? pathname.slice(3) || '/' : pathname;
+  const html = await readFile(join(root, (pathname.slice(1) || 'index') + '.html'), 'utf8');
   const nodes = elements(parse(html));
   const byTag = tag => nodes.filter(node => node.tagName === tag);
   const meta = (attribute, value) => byTag('meta').filter(node => attr(node, attribute) === value).map(node => attr(node, 'content'));
@@ -46,12 +46,18 @@ for (const url of published) {
   single('Open Graph locale', meta('property', 'og:locale'), `${language}_IN`);
   assert(byTag('h1').length === 1, pathname, 'expected one h1');
   assert(!meta('name', 'robots').some(value => /\bnoindex\b/i.test(value)), pathname, 'indexing blocked by meta robots');
-  for (const locale of ['en', 'hi']) {
-    const alternate = `${origin}/${locale}${route}`;
+  const alternates = { en: route, hi: route === '/' ? '/hi' : '/hi' + route };
+  for (const [locale, path] of Object.entries(alternates)) {
+    const alternate = origin + path;
     single(`hreflang ${locale}`, link('hreflang', `${locale}-IN`), alternate);
     assert(published.has(alternate), pathname, `sitemap missing alternate ${alternate}`);
   }
-  single('hreflang x-default', link('hreflang', 'x-default'), route ? `${origin}/en${route}` : `${origin}/`);
+  single('hreflang x-default', link('hreflang', 'x-default'), origin + route);
+  if (!hindi) {
+    const alias = route === '/' ? 'en.html' : `en${route}.html`;
+    const aliasHtml = await readFile(join(root, alias), 'utf8');
+    assert(aliasHtml === html, pathname, `English alias ${alias} differs from its canonical page`);
+  }
   for (const [label, list] of [['title', titles], ['description', descriptions]]) {
     const key = JSON.stringify([language, label, list[0]]);
     assert(!valuesByLanguage.has(key), pathname, `duplicate ${label} on ${valuesByLanguage.get(key)}`);

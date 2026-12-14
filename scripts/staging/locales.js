@@ -8,16 +8,24 @@
   });
   // Existing client widgets generate some same-site links after the static build.
   // Keep those links in the active language and leave assets and external links alone.
-  fetch('/locale-manifest.json').then(response => response.json()).then(({ aliases }) => {
-    const update = () => {
-      for (const link of document.querySelectorAll('a[href^="/"]:not([data-locale-switch])')) {
-        const url = new URL(link.href);
-        if (url.origin !== location.origin || !Object.hasOwn(aliases, url.pathname)) continue;
-        link.href = aliases[url.pathname].replace(/^\/en(?=\/|$)/, `/${locale}`) + url.search + url.hash;
-      }
+  fetch('/locale-manifest.json').then(response => response.json()).then(({ aliases, englishPrefix = '/en' }) => {
+    const prefix = locale === 'en' ? englishPrefix : '/hi';
+    const selector = 'a[href^="/"]:not([data-locale-switch])';
+    const updateLink = link => {
+      const url = new URL(link.href);
+      if (url.origin !== location.origin || !Object.hasOwn(aliases, url.pathname)) return;
+      const path = aliases[url.pathname].replace(/^\/en(?=\/|$)/, prefix) || '/';
+      const href = path + url.search + url.hash;
+      if (link.getAttribute('href') !== href) link.setAttribute('href', href);
     };
-    update();
-    new MutationObserver(update).observe(document.body, { childList: true, subtree: true });
+    document.querySelectorAll(selector).forEach(updateLink);
+    new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        if (node.matches(selector)) updateLink(node);
+        node.querySelectorAll(selector).forEach(updateLink);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
   }).catch(() => {});
   if (locale !== 'hi') return;
   fetch('/hindi-ui.json').then(response => response.json()).then(drafts => {
