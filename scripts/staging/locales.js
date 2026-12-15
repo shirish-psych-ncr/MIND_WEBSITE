@@ -8,13 +8,16 @@
   });
   // Existing client widgets generate some same-site links after the static build.
   // Keep those links in the active language and leave assets and external links alone.
-  fetch('/locale-manifest.json').then(response => response.json()).then(({ aliases, englishPrefix = '/en' }) => {
+  fetch('/locale-manifest.json').then(response => response.json()).then(({ aliases, englishOnly = [], englishPrefix = '/en' }) => {
     const prefix = locale === 'en' ? englishPrefix : '/hi';
+    const englishRoutes = new Set(englishOnly);
     const selector = 'a[href^="/"]:not([data-locale-switch])';
     const updateLink = link => {
       const url = new URL(link.href);
       if (url.origin !== location.origin || !Object.hasOwn(aliases, url.pathname)) return;
-      const path = aliases[url.pathname].replace(/^\/en(?=\/|$)/, prefix) || '/';
+      const source = aliases[url.pathname];
+      const destinationPrefix = englishRoutes.has(source.replace(/^\/en(?=\/|$)/, '')) ? englishPrefix : prefix;
+      const path = source.replace(/^\/en(?=\/|$)/, destinationPrefix) || '/';
       const href = path + url.search + url.hash;
       if (link.getAttribute('href') !== href) link.setAttribute('href', href);
     };

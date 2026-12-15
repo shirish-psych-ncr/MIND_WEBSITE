@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import articles from '../data/wellbeing-articles.json';
+
+const { slug } = Astro.props as { slug: string };
+const entry = articles.find(article => article.slug === slug);
+if (!entry) throw new Error(`Unknown article: ${slug}`);
+const base = '/blog/pages/adult/';
+const canonical = 'https://mindgracencr.in' + base + slug;
+const escape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const headExtra = `<title>${escape(entry.title)} | Mind Grace</title>
+<meta name="description" content="${escape(entry.description)}">
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="article">
+<meta name="blog-title" content="${escape(entry.title)}">
+<meta name="blog-date" content="2026-12-15">
+<meta name="blog-language" content="en-IN">
+<meta name="blog-tags" content="adult, anxiety">`;
+---
+<Layout headExtra={headExtra}>
+  <main id="main-content" class="seo-page classic-blog-reading" tabindex="-1">
+    <Breadcrumbs canonical={canonical} items={[
+      { name: 'Home', href: '/' }, { name: 'Journal', href: '/blog' },
+      { name: 'Adult mental health', href: '/blog/adult' }, { name: entry.title }
+    ]} />
+    <article>
+      <header>
+        <h1>{entry.title}</h1>
+        <p class="blog-answer">{entry.description}</p>
+      </header>
+      <slot />
+      <nav aria-labelledby="wellbeing-related">
+        <h2 id="wellbeing-related">Related reading</h2>
+        <ul>
+          {entry.related.map(related => {
+            const article = articles[related - 1];
+            return <li><a href={base + article.slug}>{article.title}</a></li>;
+          })}
+        </ul>
+      </nav>
+    </article>
+  </main>
+</Layout>

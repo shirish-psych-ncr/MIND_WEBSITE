@@ -2,11 +2,18 @@
   const manifestUrl = "/blog/pages/adult/manifest.json";
   const sourceDir = "/blog/pages/adult";
   const resolve = (file) => file.startsWith("/") ? file : `${sourceDir}/${file}`;
-  fetch(manifestUrl, { cache: "no-store" })
-    .then((response) => { if (!response.ok) throw new Error(`Adult blog manifest: ${response.status}`); return response.json(); })
-    .then((manifest) => {
+  Promise.all([
+    fetch(manifestUrl, { cache: "no-store" }).then((response) => {
+      if (!response.ok) throw new Error(`Adult blog manifest: ${response.status}`);
+      return response.json();
+    }),
+    fetch("/locale-manifest.json").then(response => response.ok ? response.json() : {}).catch(() => ({})),
+  ])
+    .then(([manifest, locales]) => {
       window.BLOG_DISCOVERY_CONFIG = Object.freeze({
         sourceDir,
+        englishOnly: Object.freeze(locales.englishOnly || []),
+        englishPrefix: locales.englishPrefix ?? "/en",
         posts: Object.freeze((manifest.files || []).map(resolve)),
         pinned: Object.freeze((manifest.pinned || []).map(resolve)),
         mostSearched: Object.freeze((manifest.mostSearched || []).map(resolve)),

@@ -18,6 +18,7 @@ const textAttributes = new Set(['alt', 'title', 'placeholder', 'aria-label', 'ar
 const excluded = new Set(['script', 'style', 'svg', 'code', 'pre', 'math']);
 const hasWords = text => /[A-Za-z]{2}/.test(text) && !/^(?:https?:\/\/|www\.|[^\s]+@[^\s]+$)/i.test(text);
 const key = text => text.trim().replace(/\s+/g, ' ');
+const journalCount = /^Showing (\d+) of (\d+) journal articles$/;
 const attr = (node, name) => node.attrs?.find(item => item.name === name)?.value;
 const set = (node, name, value) => {
   const existing = node.attrs.find(item => item.name === name);
@@ -65,8 +66,10 @@ if (publish && paths.some(path => /^(?:en|hi)(?:\.html$|\/)/.test(path))) {
 const routeFor = file => '/' + file.replace(/(?:^|\/)index\.html$/, '').replace(/\.html$/, '');
 const known = new Set(paths.map(routeFor));
 const pages = await Promise.all(paths.sort().map(async file => [file, await readFile(join(input, file), 'utf8')]));
+const englishOnly = new Set(pages.filter(([, source]) => /<meta name="blog-language" content="en-IN"/.test(source)).map(([file]) => routeFor(file)));
+const languagesFor = route => englishOnly.has(route) ? ['en'] : ['en', 'hi'];
 const sourceManifest = JSON.parse(await readFile(join(input, 'route-manifest.json'), 'utf8'));
-const stagedRoutes = [...known].flatMap(route => ['en', 'hi'].map(locale => localePath(locale, route)));
+const stagedRoutes = [...known].flatMap(route => languagesFor(route).map(locale => localePath(locale, route)));
 const aliasTarget = route => '/en' + (publish && route === '/' ? '' : route);
 const stagedAliases = Object.fromEntries([...known].map(route => [route, aliasTarget(route)]));
 for (const [from, to] of Object.entries(sourceManifest.aliases)) {
@@ -74,7 +77,21 @@ for (const [from, to] of Object.entries(sourceManifest.aliases)) {
 }
 if (publish) for (const route of known) stagedAliases[aliasTarget(route)] = aliasTarget(route);
 const strings = new Set();
-for (const [, source] of pages) textSlots(parseHtml(source), text => strings.add(key(text)));
+function markEnglishLinks(tree) {
+  walk(tree, node => {
+    const href = node.tagName === 'a' && attr(node, 'href');
+    if (href?.startsWith?.('/') && englishOnly.has(new URL(href, origin).pathname)) {
+      set(node, 'lang', 'en-IN');
+      set(node, 'translate', 'no');
+    }
+  });
+}
+for (const [file, source] of pages) {
+  if (englishOnly.has(routeFor(file))) continue;
+  const tree = parseHtml(source);
+  markEnglishLinks(tree);
+  textSlots(tree, text => strings.add(key(text)));
+}
 
 async function codeDraftKeys() {
   const questionFile = await readFile('src/data/developmental-check-in.ts', 'utf8');
@@ -163,7 +180,7 @@ if (process.argv.includes('--extract')) {
 }
 
 const dictionary = new Map(Object.entries(JSON.parse(await readFile('src/data/hindi-drafts.json', 'utf8'))));
-const missing = [...strings].filter(text => !dictionary.has(text));
+const missing = [...strings].filter(text => !dictionary.has(text) && !journalCount.test(text));
 if (missing.length) throw new Error(`Hindi drafts missing for ${missing.length} strings. First: ${missing.slice(0, 4).join(' / ')}`);
 
 function localLink(raw, locale, route, preserveOrigin = true) {
@@ -173,7 +190,7 @@ function localLink(raw, locale, route, preserveOrigin = true) {
   const path = sourceManifest.aliases[url.pathname]
     ?? (url.pathname.replace(/(?:^|\/)index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/');
   if (!known.has(path)) return raw;
-  const local = localePath(locale, path) + url.search + url.hash;
+  const local = localePath(englishOnly.has(path) ? 'en' : locale, path) + url.search + url.hash;
   return preserveOrigin && raw.startsWith('https://') ? origin + local : local;
 }
 
@@ -220,12 +237,15 @@ function stagingOnly(tree) {
 
 for (const [file, source] of pages) {
   const route = routeFor(file);
-  for (const locale of ['en', 'hi']) {
+  for (const locale of languagesFor(route)) {
     const tree = parseHtml(source);
     if (!publish) stagingOnly(tree);
     if (locale === 'hi') {
+      markEnglishLinks(tree);
       textSlots(tree, (text, replace) => {
-        const translated = dictionary.get(key(text));
+        const normalized = key(text);
+        const count = normalized.match(journalCount);
+        const translated = count ? `${count[2]} जर्नल लेखों में से ${count[1]} दिखाए गए हैं` : dictionary.get(normalized);
         if (translated) replace(text.replace(/\S[\s\S]*\S|\S/u, () => translated));
       });
     }
@@ -267,15 +287,16 @@ for (const [file, source] of pages) {
     });
     if (!canonical) append(head, `<link rel="canonical" href="${origin + localePath(locale, route)}">`);
     const alternate = locale === 'en' ? 'hi' : 'en';
-    append(head, `<meta property="og:locale" content="${locale}_IN"><meta property="og:locale:alternate" content="${alternate}_IN">`);
-    for (const language of ['en', 'hi']) append(head, `<link rel="alternate" hreflang="${language}-IN" href="${origin + localePath(language, route)}">`);
+    append(head, `<meta property="og:locale" content="${locale}_IN">`);
+    if (!englishOnly.has(route)) append(head, `<meta property="og:locale:alternate" content="${alternate}_IN">`);
+    for (const language of languagesFor(route)) append(head, `<link rel="alternate" hreflang="${language}-IN" href="${origin + localePath(language, route)}">`);
     append(head, `<link rel="alternate" hreflang="x-default" href="${origin + localePath('en', route)}">`);
     append(head, (publish ? '' : '<meta name="robots" content="noindex, nofollow">') + '<link rel="stylesheet" href="/assets/css/staging-locales.css"><script src="/assets/js/staging-locales.js" defer></script>');
     let headerActions;
     if (header) walk(header, node => {
       if (attr(node, 'class')?.split(/\s+/).includes('header-actions')) headerActions = node;
     });
-    append(headerActions ?? header ?? body, `<a class="locale-switch" data-locale-switch href="${localePath(alternate, route)}" lang="${alternate}-IN" hreflang="${alternate}-IN">${locale === 'en' ? 'हिन्दी' : 'English'}</a>`);
+    if (!englishOnly.has(route)) append(headerActions ?? header ?? body, `<a class="locale-switch" data-locale-switch href="${localePath(alternate, route)}" lang="${alternate}-IN" hreflang="${alternate}-IN">${locale === 'en' ? 'हिन्दी' : 'English'}</a>`);
     if (locale === 'hi' && route === '/aasha/developmental-check-in') {
       const messages = Object.fromEntries(checkInStrings.map(text => [text, dictionary.get(key(text))]));
       append(head, `<script type="application/json" id="check-in-hindi-drafts">${JSON.stringify(messages).replaceAll('<', '\\u003c')}</script>`);
@@ -295,7 +316,7 @@ for (const group of ['adult', 'child']) {
   const manifest = `blog/pages/${group}/manifest.json`;
   await put(manifest, await readFile(join(input, manifest), 'utf8'));
 }
-await put('locale-manifest.json', JSON.stringify({ aliases: stagedAliases, routes: stagedRoutes, englishPrefix: publish ? '' : '/en' }, null, 2));
+await put('locale-manifest.json', JSON.stringify({ aliases: stagedAliases, routes: stagedRoutes, englishOnly: [...englishOnly], englishPrefix: publish ? '' : '/en' }, null, 2));
 await put('hindi-ui.json', JSON.stringify(Object.fromEntries([...runtimeStrings].map(text => [text, dictionary.get(key(text))]))));
 if (!publish) {
   await put('robots.txt', 'User-agent: *\nDisallow: /\n');
@@ -304,7 +325,7 @@ if (!publish) {
 if (publish) {
   const sitemap = await readFile(join(input, 'sitemap.xml'), 'utf8');
   await put('sitemap.xml', sitemap.replace(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (entry, url) =>
-    ['en', 'hi'].map(locale => entry.replace(`<loc>${url}</loc>`, `<loc>${localLink(url, locale, '/')}</loc>`)).join('\n')));
+    languagesFor(new URL(url).pathname).map(locale => entry.replace(`<loc>${url}</loc>`, `<loc>${localLink(url, locale, '/')}</loc>`)).join('\n')));
   const feed = await readFile(join(input, 'feed.xml'), 'utf8');
   await put('feed.xml', feed.replace(/<(link|guid)([^>]*)>(https:\/\/mindgracencr\.in\/[^<]*)<\/\1>/g,
     (_, tag, attributes, url) => `<${tag}${attributes}>${localLink(url, 'en', '/')}<\/${tag}>`));

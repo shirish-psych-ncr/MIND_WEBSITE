@@ -174,7 +174,7 @@ def discover(root):
         found[url] = dict(url=url, title=title, date=published,
                           description=m.get("blog-description") or m.get("description") or schema.get("description", ""),
                           readtime=m.get("blog-readtime", ""), image=m.get("og:image", ""),
-                          alt=m.get("og:image:alt", ""))
+                          alt=m.get("og:image:alt", ""), language=m.get("blog-language", ""))
     return sorted(found.values(), key=lambda p: (p["date"], p["url"]), reverse=True)
 
 
@@ -189,7 +189,8 @@ def cards(posts):
             stamp += " · " + escape(p["readtime"])
         image = p["image"] if i == 0 and urlsplit(p["image"]).scheme in {"https", "http"} else ""
         style = ' class="featured"' if image else ''
-        output.append(f'<article{style}><div><p class="entry-date">{stamp}</p><h3><a href="{href}">{title}</a></h3><p class="entry-description">{escape(p["description"])}</p><a href="{href}">Read article →</a></div>')
+        language = ' lang="en-IN" translate="no"' if p.get("language") == "en-IN" else ''
+        output.append(f'<article{style}><div><p class="entry-date">{stamp}</p><h3><a href="{href}"{language}>{title}</a></h3><p class="entry-description"{language}>{escape(p["description"])}</p><a href="{href}">Read article →</a></div>')
         if image:
             output.append(f'<img src="{escape(image, quote=True)}" alt="{escape(p["alt"], quote=True)}" loading="lazy" decoding="async">')
         output.append('</article>')

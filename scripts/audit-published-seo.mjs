@@ -6,6 +6,7 @@ const root = process.argv[2] ?? 'dist';
 const origin = 'https://mindgracencr.in';
 const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
 const robots = await readFile(join(root, 'robots.txt'), 'utf8');
+const { englishOnly = [] } = JSON.parse(await readFile(join(root, 'locale-manifest.json'), 'utf8'));
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const published = new Set(urls);
 const errors = [];
@@ -49,6 +50,10 @@ for (const url of published) {
   const alternates = { en: route, hi: route === '/' ? '/hi' : '/hi' + route };
   for (const [locale, path] of Object.entries(alternates)) {
     const alternate = origin + path;
+    if (locale === 'hi' && englishOnly.includes(route)) {
+      assert(!hindi && !published.has(alternate) && !link('hreflang', 'hi-IN').length, pathname, 'English-only article advertises a Hindi counterpart');
+      continue;
+    }
     single(`hreflang ${locale}`, link('hreflang', `${locale}-IN`), alternate);
     assert(published.has(alternate), pathname, `sitemap missing alternate ${alternate}`);
   }

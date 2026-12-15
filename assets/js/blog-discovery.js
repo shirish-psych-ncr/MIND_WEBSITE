@@ -9,7 +9,11 @@
   const normalize = (value) => {
     const url = new URL(value, window.location.origin);
     if (locale && url.origin === window.location.origin && !/^\/(?:en|hi)\//.test(url.pathname)) {
-      url.pathname = `/${locale}${url.pathname.replace(/\.html$/, '')}`;
+      const path = url.pathname.replace(/\.html$/, '');
+      const config = window.BLOG_DISCOVERY_CONFIG;
+      const englishOnly = config.englishOnly?.includes(path);
+      const prefix = englishOnly || locale === 'en' ? config.englishPrefix ?? '/en' : '/hi';
+      url.pathname = prefix + path;
     }
     return url.href;
   };
@@ -22,14 +26,15 @@
     const html = await response.text();
     const documentCopy = new DOMParser().parseFromString(html, "text/html");
     const meta = (name) => documentCopy.querySelector(`meta[name="${name}"]`)?.content?.trim() || "";
-    return { href: url, title: meta("blog-title") || documentCopy.title, description: meta("blog-description"), date: meta("blog-date"), readtime: meta("blog-readtime"), tags: meta("blog-tags").split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean) };
+    return { href: url, title: meta("blog-title") || documentCopy.title, description: meta("blog-description"), date: meta("blog-date"), readtime: meta("blog-readtime"), englishOnly: meta("blog-language") === "en-IN", tags: meta("blog-tags").split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean) };
   }
 
   function renderCards(target, posts, emptyMessage) {
     if (!target) return;
     target.innerHTML = posts.length ? posts.map((post) => {
       const tags = post.tags.filter((tag) => !["adult", "child", "children", "beginner", "most-searched"].includes(tag)).slice(0, 4);
-      return `<article class="article-card"><div class="article-meta"><span>${escapeHtml(post.date || "Practical guide")}</span><span>${escapeHtml(post.readtime || "Read at your pace")}</span></div><h3>${escapeHtml(post.title)}</h3><p>${escapeHtml(post.description || "A clear, practical guide from Mind Grace Clinic.")}</p><div class="tag-row">${tags.map((tag) => `<span class="tag">${escapeHtml(label(tag))}</span>`).join("")}</div><a class="button button-primary" href="${escapeHtml(post.href)}">Read article</a></article>`;
+      const language = post.englishOnly ? ' lang="en-IN" translate="no"' : '';
+      return `<article class="article-card"><div class="article-meta"><span>${escapeHtml(post.date || "Practical guide")}</span><span>${escapeHtml(post.readtime || "Read at your pace")}</span></div><h3${language}>${escapeHtml(post.title)}</h3><p${language}>${escapeHtml(post.description || "A clear, practical guide from Mind Grace Clinic.")}</p><div class="tag-row">${tags.map((tag) => `<span class="tag">${escapeHtml(label(tag))}</span>`).join("")}</div><a class="button button-primary" href="${escapeHtml(post.href)}">Read article</a></article>`;
     }).join("") : `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
   }
 

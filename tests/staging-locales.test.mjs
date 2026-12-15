@@ -41,14 +41,14 @@ function untranslatedText(node, found = []) {
   return found;
 }
 
-test('staging serves both versions of every route and redirects old links', async () => {
-  const { routes, aliases } = await fetch(origin + '/locale-manifest.json').then(response => response.json());
+test('staging serves every published language version and redirects old links', async () => {
+  const { routes, aliases, englishOnly = [] } = await fetch(origin + '/locale-manifest.json').then(response => response.json());
   const known = new Set(routes);
   const assets = new Set();
   assert.equal(routes.length, new Set(routes).size);
   const english = routes.filter(route => route.startsWith('/en/')).sort();
   const hindi = routes.filter(route => route.startsWith('/hi/')).sort();
-  assert.deepEqual(english.map(route => route.replace(/^\/en/, '/hi')), hindi);
+  assert.deepEqual(english.filter(route => !englishOnly.includes(route.slice(3))).map(route => route.replace(/^\/en/, '/hi')), hindi);
   for (let start = 0; start < routes.length; start += 12) {
     await Promise.all(routes.slice(start, start + 12).map(async route => {
       const response = await fetch(origin + route, { redirect: 'manual' });
@@ -59,17 +59,22 @@ test('staging serves both versions of every route and redirects old links', asyn
       const nodes = elements(tree);
       if (locale === 'hi') assert.deepEqual(untranslatedText(tree), [], route);
       const alternate = locale === 'en' ? 'hi' : 'en';
+      const singleLanguage = englishOnly.includes(route.slice(3));
       assert.equal(attr(nodes.find(node => node.tagName === 'html'), 'lang'), locale + '-IN', route);
       const canonical = nodes.filter(node => node.tagName === 'link' && attr(node, 'rel') === 'canonical');
       assert.equal(canonical.length, 1, route);
       assert.equal(new URL(attr(canonical[0], 'href')).pathname, route);
       for (const language of ['en', 'hi']) {
         const translation = nodes.find(node => node.tagName === 'link' && attr(node, 'hreflang') === language + '-IN');
+        if (singleLanguage && language === 'hi') {
+          assert.equal(translation, undefined, route);
+          continue;
+        }
         assert.ok(translation, `${route} missing ${language} alternate`);
         assert.equal(new URL(attr(translation, 'href')).pathname, route.replace(/^\/(en|hi)\//, `/${language}/`));
       }
       const switcher = nodes.find(node => attr(node, 'data-locale-switch') !== undefined);
-      assert.equal(attr(switcher, 'href'), route.replace(/^\/(en|hi)\//, `/${alternate}/`));
+      assert.equal(switcher && attr(switcher, 'href'), singleLanguage ? undefined : route.replace(/^\/(en|hi)\//, `/${alternate}/`));
       for (const node of nodes) {
         const src = attr(node, 'src') ?? (node.tagName === 'link' ? attr(node, 'href') : undefined);
         if (src && /^\/(?:_astro|assets|vendor)\//.test(src)) assets.add(src.split('?')[0]);
