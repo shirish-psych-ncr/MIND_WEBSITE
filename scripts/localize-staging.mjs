@@ -180,6 +180,8 @@ if (process.argv.includes('--extract')) {
 }
 
 const dictionary = new Map(Object.entries(JSON.parse(await readFile('src/data/hindi-drafts.json', 'utf8'))));
+const articleTranslations = JSON.parse(await readFile('src/data/wellbeing-hindi.json', 'utf8'));
+for (const [source, translation] of Object.entries(articleTranslations)) dictionary.set(source, translation);
 const missing = [...strings].filter(text => !dictionary.has(text) && !journalCount.test(text));
 if (missing.length) throw new Error(`Hindi drafts missing for ${missing.length} strings. First: ${missing.slice(0, 4).join(' / ')}`);
 
