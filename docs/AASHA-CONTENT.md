@@ -8,7 +8,7 @@ All child-related clinical services on this site belong to Aasha Child Developme
 - Homepage: dedicated Aasha service card. Keep desktop, no-JavaScript and mobile menus consistent in `Shell.astro` and `assets/js/visitor-friendly.js`.
 - Child/student Blueprint pages can supply the attribution through the default slot.
 - Centre entity and hours: `src/components/StructuredData.astro`.
-- Details supplied by the site owner: Dr. Anita Sharma, Consultant Psychiatrist & Clinical Director; Dr. Sana Firdos, Clinical Psychologist & Head of Assessments; J-123, J Block, Gamma 2, Greater Noida, Uttar Pradesh 201310; +91 96678 63295; Monday–Saturday, noon–8 PM; Sunday closed.
+- Details supplied by the site owner: Dr. Anita Sharma, Consultant Psychiatrist & Clinical Director; Sana Firdos, Clinical Psychologist & Head of Assessments; J-123, J Block, Gamma 2, Greater Noida, Uttar Pradesh 201310; +91 96678 63295; Monday–Saturday, noon–8 PM; Sunday closed.
 - Use individualised goals and progress reviews; avoid superiority claims or guaranteed outcomes. Adult ADHD/autism assessments remain with Mind Grace; child assessments come under Aasha.
 
 Validation: run `npm run build:ci` for the generated site, schema and internal-reference checks. Run the existing accessibility audit on changed routes for desktop/mobile and light/dark coverage. Deployment is a separate operation.

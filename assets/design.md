@@ -448,7 +448,7 @@ Home has local 480, 560 and 640px rules. Connected links stack at 640px and serv
 ## 13. Content and UX writing
 
 - **Voice** — Direct, humane and specific. Describe options, likely process and how to ask for help. State limitations where they affect a decision.
-- **Naming** — Use agreed brand descriptors, service terms and clinician names across UI, metadata and handoffs. Source spells Dr. Sana's surname both Firdous and Firdos. Owner confirmation is open.
+- **Naming** — Use agreed brand descriptors, service terms and clinician names across UI, metadata and handoffs. Source spells Sana's surname both Firdous and Firdos. Owner confirmation is open.
 - **Headings and CTAs** — H1 names the page or task. Use verbs such as “Call the clinic”, “Open appointment form”, “Open WhatsApp draft”, “Print worksheet” and “Get directions”. Avoid using “Book” to imply confirmed availability in explanatory copy.
 - **Microcopy** — Explain why a field is required and when external navigation begins. Error copy identifies what the visitor can do next. Use an educational scope statement near check-in or tool outputs.
 - **Hierarchy** — A short summary precedes detailed clinical wording and references. Prefer specific headings, short paragraphs, lists with parallel terms and labelled disclosures.
@@ -493,7 +493,7 @@ Target WCAG 2.2 AA unless a stricter applicable requirement exists. Check 4.5:1 
 | [Mind Grace rose SVG](images/mind-grace-clinic-logo-pink.svg) and [full lockup](images/mind-grace-clinic-logo-full-with-clinicname.webp) | Preserve proportions and verify legibility on actual light/dark surfaces. |
 | [Aasha WebP mark](images/Aasha_early_intervention_logo.webp) | Hub and Aasha footer identity. Preserve proportions. Hub contains the image on white. |
 | [Dr. Anita Sharma portrait](images/dr-anita-sharma-personal-photo.webp) | Existing 480, 768 and 1200 variants support responsive use. Verify current crop and permission before new placements. |
-| [Dr. Sana Firdous portrait](images/dr-sana-firdous-personal-photo.webp) | Source WebP is 1122 × 1402. Used on Doctors and landing. Aasha leadership currently presents her in text. |
+| [Sana Firdous portrait](images/dr-sana-firdous-personal-photo.webp) | Source WebP is 1122 × 1402. Used on Doctors and landing. Aasha leadership currently presents her in text. |
 | [Reception photograph](images/mind-grace-entry-n-reception.webp) | Clinic imagery referenced in shared schema. Facility photo permissions and future crops require owner confirmation. |
 | Learning, gallery and institute assets | Review purpose, attribution, copyright and implied endorsement before new use. Confirm rights and license records for externally sourced artwork, icons and fonts. |
 
