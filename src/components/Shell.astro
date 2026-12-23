@@ -60,7 +60,7 @@ const funnelMarkup = (id: string, label: string, links: string[][]) => `<li clas
   <div class="header-inner">
     <a class="logo-link" href="/">
       <img class="logo-img" src={brandLogo === aasha.logo ? aasha.smallLogo : brandLogo ?? '/assets/images/mind-grace-clinic-logo-pink.svg'} alt={brandAlt ?? 'Mind Grace Neuropsychiatric Clinic'} width="180" height="60" loading="eager" decoding="async">
-      <span class="logo-copy"><span class="logo-text" id="site-logo-name">{brandName ?? 'Mind Grace'}</span><span class="logo-tagline">{brandName ? 'Independent student guide' : 'Care that starts with you'}</span></span>
+      <span class="logo-copy"><span class="logo-text" id="site-logo-name">{brandName ?? 'Mind Grace'}</span><span class="logo-tagline">{brandName ? 'Independent student guide' : 'Greater Noida'}</span></span>
     </a>
     <nav class="desktop-nav" aria-label="Main navigation"><ul>{navigation.slice(0, 2).map(([label, href]) => <li><a href={href}>{label}</a></li>)}<Fragment set:html={funnelMarkup('nav-explore', 'Explore', exploreLinks)} /><Fragment set:html={funnelMarkup('nav-academic-training', 'Training', academicLinks.slice(0, 4))} /><li><a href="/contact">Contact</a></li><li><a class="btn btn--primary" href="/book">Book an appointment</a></li></ul></nav>
     <div class="header-actions">
@@ -83,7 +83,7 @@ const funnelMarkup = (id: string, label: string, links: string[][]) => `<li clas
 <slot />
 <footer class="site-footer" data-shared-shell>
   <div class="footer-container">
-    <div class="footer-brand"><img class="footer-logo" src="/assets/images/mind-grace-clinic-logo-pink.svg" alt="Mind Grace Neuropsychiatric Clinic" width="180" height="60" loading="lazy"><p class="footer-tagline">Care that starts with you</p><p class="footer-description">Psychiatry and counselling in Greater Noida, with child development care through Aasha.</p><a class="footer-phone" href="tel:+919667863295">Call +91 96678 63295</a></div>
+    <div class="footer-brand"><img class="footer-logo" src="/assets/images/mind-grace-clinic-logo-pink.svg" alt="Mind Grace Neuropsychiatric Clinic" width="180" height="60" loading="lazy"><p class="footer-description">Psychiatry and counselling in Greater Noida, with child development care through Aasha.</p><a class="footer-phone" href="tel:+919667863295">Call +91 96678 63295</a></div>
     <nav class="footer-links" aria-label="Footer navigation"><div><h2>Care</h2><ul><li><a href="/services">Services</a></li><li><a href="/aasha">Aasha child development</a></li><li><a href="/process">What to expect</a></li><li><a href="/location">Visit the clinic</a></li><li><a href="/book">Book an appointment</a></li></ul></div><div><h2>Explore</h2><ul><li><a href="/resources">Resources and tools</a></li><li><a href="/blog">Mental health guides</a></li><li><a href="/academic-training">Academic training</a></li><li><a href="/faq">Frequently asked questions</a></li><li><a href="/contact">Contact</a></li></ul></div></nav>
     <address class="footer-contact"><strong class="footer-contact__title">Mind Grace Clinic</strong><p>J123, Gamma II<br>Greater Noida, 201310</p><p><a href="mailto:contact@mindgracencr.in">contact@mindgracencr.in</a></p></address>
   </div><section class="footer-aasha" aria-labelledby="footer-aasha-title">

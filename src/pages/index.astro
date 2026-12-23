@@ -16,9 +16,9 @@ const services = [
   { title: 'Medication management', text: 'Discuss benefits, possible side effects and what to review at your next appointment.', href: '/psychiatry', petals: 12, radius: 19 },
 ];
 const pathways = [
-  { id: 'individual', label: 'Individual therapy', title: 'Time to talk things through', text: 'Start with a moment that felt difficult. A therapist can help you understand what happened and explore a different way to respond.', href: '/therapy' },
-  { id: 'family', label: 'Family therapy', title: 'A conversation as a family', text: 'Explore how recurring disagreements affect each person and consider what might help at home.', href: '/therapy' },
-  { id: 'psychiatry', label: 'Psychiatry', title: 'A medical perspective', text: 'Review your symptoms, physical health and past treatment with a psychiatrist, then discuss options that fit your needs.', href: '/psychiatry' },
+  { id: 'individual', label: 'Individual therapy', title: 'Talk one-on-one with a therapist', text: 'Bring up a situation that’s been hard for you. You and your therapist can talk through what happened and what you might try next time.', href: '/therapy' },
+  { id: 'family', label: 'Family therapy', title: 'Talking through disagreements together', text: 'Talk about disagreements that keep coming up, how they affect each person and what you could try at home.', href: '/therapy' },
+  { id: 'psychiatry', label: 'Psychiatry', title: 'What a psychiatrist can help with', text: 'Review your symptoms, physical health and past treatment with a psychiatrist, then discuss options that fit your needs.', href: '/psychiatry' },
 ];
 const questions = [
   { title: 'What happens at the first assessment?', text: 'You can discuss what brought you in, when it started and what you’d like help with. Bring previous reports or prescriptions if you have them.', href: '/process', link: 'What to expect' },
@@ -79,7 +79,7 @@ const questions = [
             <div class="mg-home-option" data-care={id}>
               <h3>{title}</h3>
               <p>{text}</p>
-              <a class="mg-home-link" href={href}>Explore this care option <span aria-hidden="true">↗</span></a>
+              <a class="mg-home-link" href={href}>Read about this service <span aria-hidden="true">↗</span></a>
             </div>
           ))}
         </fieldset>

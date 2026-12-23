@@ -2738,8 +2738,8 @@ body .mobile-nav-kicker { color: var(--mg-link); }
 body main .site-connections{max-width:1120px;margin:2.5rem auto;padding:clamp(1.25rem,4vw,2rem);border-top:1px solid currentColor}
 .site-connections h2{font-size:1.4rem}.site-connections>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;list-style:none;padding:0;margin:1.25rem 0}
 .site-connections>ul>li{padding:1.2rem;border:1px solid currentColor;border-radius:12px;overflow-wrap:anywhere}
-.site-connections li>span{display:block;font-size:.85rem;margin-bottom:.55rem}.site-connections li>a{font-weight:650;text-decoration:underline;line-height:1.6}
-.site-map-details{margin-top:.75rem}.site-map-details>summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--mg-link);font-weight:700;text-decoration:underline;text-underline-offset:.18em}.site-map-details p{margin:.25rem 0 .75rem}
+.site-connections li>a{font-weight:650;text-decoration:underline;line-height:1.6}
+.site-map-link{display:inline-flex;align-items:center;min-height:44px;margin-top:.75rem;color:var(--mg-link);font-weight:700;text-decoration:underline;text-underline-offset:.18em}
 .site-directory-group{padding:1.5rem 0;scroll-margin-top:8rem}.site-directory-group ul{columns:2;column-gap:2.5rem;padding-left:1.25rem}.site-directory-group li{break-inside:avoid;margin-bottom:1rem;line-height:1.65}
 @media(max-width:640px){.site-connections>ul{grid-template-columns:1fr}.site-directory-group ul{columns:1}}
 

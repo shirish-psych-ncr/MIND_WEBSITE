@@ -28,7 +28,7 @@ const schema = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
         <h1>{entry.title}</h1><p class="seo-answer">{entry.answer}</p>
         <p class="editorial-note">{readingMinutes} min read · Sources checked <time datetime={evidenceDate}>26 October 2026</time> · <a href="#editorial-note">Editorial information</a></p>
         {entry.worksheet && <div class="worksheet-actions"><a class="btn" href="#worksheet">Go to the worksheet</a><button class="btn btn-outline print-learning" type="button">Print worksheet / save PDF</button></div>}
-        <img class="learning-illustration" src={`/assets/images/learning/${entry.image}.png`} width="1200" height="630" alt={entry.imageAlt ?? (entry.image === 'care' ? 'Three connected areas of support: communication, comfort and participation.' : 'A pathway from noticing an observation to discussing it and planning support.')} decoding="async" />
+        <img class="learning-illustration" src={`/assets/images/learning/${entry.image}.png`} width="1200" height="630" alt={entry.imageAlt ?? (entry.image === 'care' ? 'Three connected areas of support: communication, comfort and participation.' : 'Steps for recording what you notice, talking it over and planning support.')} decoding="async" />
       </header>
       <div class="article-opening">{entry.intro?.map(paragraph => <p>{paragraph}</p>)}</div>
       {entry.takeaways && <aside class="key-takeaways" aria-labelledby="takeaway-title"><h2 id="takeaway-title">Key points</h2><ul>{entry.takeaways.map(point => <li>{point}</li>)}</ul></aside>}
